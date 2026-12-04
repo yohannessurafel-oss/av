@@ -135,6 +135,43 @@
               <label>Current Balance (ETB)</label>
               <input type="number" id="currentBalance" class="text-right width-full" min="0" step="0.01" value="0" readonly/>
             </div>
+            <div class="card-header-banner" style="margin-top:14px;">Classification &amp; Purpose (CTMS)</div>
+            <div class="form-row">
+              <label>Account Name</label>
+              <input type="text" id="accAcctName" class="width-full" placeholder="Defaults to client name"/>
+            </div>
+            <div class="form-row">
+              <label>Product Type</label>
+              <input type="text" id="accProductType" class="width-full" list="dl-accProductType"/><datalist id="dl-accProductType"><option value="Voluntary Savings"></option><option value="Compulsory Savings"></option><option value="Current"></option><option value="Loan Repayment"></option></datalist>
+            </div>
+            <div class="form-row">
+              <label>Purpose Code *</label>
+              <input type="text" id="accPurposeCode" class="width-full" list="dl-accPurposeCode"/><datalist id="dl-accPurposeCode"><option value="SAVINGS"></option><option value="LOAN_REPAYMENT"></option><option value="BUSINESS_OPERATIONS"></option><option value="OTHER"></option></datalist>
+            </div>
+            <div class="form-row">
+              <label>Account Purpose</label>
+              <input type="text" id="accAccountPurpose" class="width-full"/>
+            </div>
+            <div class="form-row">
+              <label>Source of Funds</label>
+              <input type="text" id="accSourceFunds" class="width-full" list="dl-accSourceFunds" placeholder="Defaults to client record"/><datalist id="dl-accSourceFunds"><option value="Salary"></option><option value="Business income"></option><option value="Agriculture"></option><option value="Remittance"></option><option value="Other"></option></datalist>
+            </div>
+            <div class="form-row">
+              <label>Activation Mode *</label>
+              <input type="text" id="accActivationMode" class="width-full" list="dl-accActivationMode"/><datalist id="dl-accActivationMode"><option value="Branch"></option><option value="Agent"></option><option value="Digital"></option></datalist>
+            </div>
+            <div class="form-row">
+              <label>Activation Requested</label>
+              <input type="date" id="accActivationRequestDate" class="width-full"/>
+            </div>
+            <div class="form-row">
+              <label>Opening Method *</label>
+              <input type="text" id="accOpenMethod" class="width-full" list="dl-accOpenMethod"/><datalist id="dl-accOpenMethod"><option value="In person"></option><option value="Agent"></option><option value="Online"></option></datalist>
+            </div>
+            <div class="form-row">
+              <label>CIF Officer</label>
+              <input type="text" id="accCifOfficer" class="width-full" placeholder="Defaults to relationship manager"/>
+            </div>
           </div>
 
           <!-- RIGHT COLUMN -->
@@ -182,6 +219,59 @@
                   </tr>
                 </tbody>
               </table>
+            </div>
+            <div class="card-header-banner" style="margin-top:14px;">Restrictions, Risk &amp; Beneficiary (CTMS)</div>
+            <div class="form-row">
+              <label>Restriction Flag</label>
+              <select id="accRestrictionFlag" class="width-full"><option value="N">No</option><option value="Y">Yes</option></select>
+            </div>
+            <div class="form-row">
+              <label>Permanent Hold</label>
+              <select id="accPermanentHold" class="width-full"><option value="N">No</option><option value="Y">Yes</option></select>
+            </div>
+            <div class="form-row">
+              <label>Overdraft Option</label>
+              <select id="accOverdraft" class="width-full"><option value="N">No</option><option value="Y">Yes</option></select>
+            </div>
+            <div class="form-row">
+              <label>Beneficiary</label>
+              <input type="text" id="accBeneficiary" class="width-full"/>
+            </div>
+            <div class="form-row">
+              <label>Beneficiary Comment</label>
+              <input type="text" id="accBeneficiaryComment" class="width-full"/>
+            </div>
+            <div class="form-row">
+              <label>Guardian (if minor)</label>
+              <input type="text" id="accNomMinorGuard" class="width-full"/>
+            </div>
+            <div class="form-row">
+              <label>Secondary Customer ID</label>
+              <input type="text" id="accSecondaryCust" class="width-full"/>
+            </div>
+            <div class="form-row">
+              <label>Business Reg. No.</label>
+              <input type="text" id="accBusinessRegNo" class="width-full"/>
+            </div>
+            <div class="form-row">
+              <label>Core Banking Risk</label>
+              <input type="text" id="accCoreBankRisk" class="width-full" list="dl-accCoreBankRisk"/><datalist id="dl-accCoreBankRisk"><option value="Low"></option><option value="Medium"></option><option value="High"></option></datalist>
+            </div>
+            <div class="form-row">
+              <label>Risk Comment</label>
+              <input type="text" id="accCfRiskComment" class="width-full"/>
+            </div>
+            <div class="form-row">
+              <label>Closed On</label>
+              <input type="text" id="accCloseDate" class="width-full" readonly/>
+            </div>
+            <div class="form-row">
+              <label>Balance As Of</label>
+              <input type="text" id="accBalanceDate" class="width-full" readonly/>
+            </div>
+            <div class="form-row">
+              <label>Last Updated</label>
+              <input type="text" id="accUpdatedAt" class="width-full" readonly/>
             </div>
           </div>
         </form>
