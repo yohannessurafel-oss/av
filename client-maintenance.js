@@ -20,7 +20,9 @@ async function sbFetch(path, options = {}) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || `HTTP ${res.status}`);
+    const msg = err.message || `HTTP ${res.status}`;
+    if (msg.includes('ux_cmr_fayda')) throw new Error('This Fayda ID already belongs to another client.');
+    throw new Error(msg);
   }
   return res.status === 204 ? null : res.json();
 }
@@ -125,7 +127,7 @@ function setFormEnabled(enabled) {
   document.getElementById('clientName').disabled = true;
 }
 
-function clearForm() {
+function clearFormBase() {
   getAllInputs().forEach(el => {
     if (el.type === 'checkbox') el.checked = false;
     else el.value = '';
@@ -188,7 +190,7 @@ function syncClientName() {
 });
 
 // ── Record → Form ─────────────────────────────────────────
-function populateForm(rec) {
+function populateFormBase(rec) {
   if (!rec) return;
   const set = (name, val) => {
     const el = document.querySelector(`[name="${name}"]`);
@@ -305,7 +307,7 @@ function populateBTS(rec) {
 }
 
 // ── Form → Record ─────────────────────────────────────────
-function collectForm() {
+function collectFormBase() {
   const get = (name) => {
     const el = document.querySelector(`[name="${name}"]`);
     if (!el) return null;
@@ -549,7 +551,7 @@ const REQUIRED_FIELDS = [
   { key: 'occupation',    label: 'Occupation',          name: 'occupation',  tab: 'employment' },
 ];
 
-function validateForm(payload) {
+function validateFormBase(payload) {
   document.querySelectorAll('.field-error').forEach(el => el.classList.remove('field-error'));
   const errors = [];
   REQUIRED_FIELDS.forEach(({ key, label, name, tab }) => {
@@ -815,4 +817,117 @@ function toggleMaximize() {
     wcMaximizeBtn.textContent = maximized ? '❐' : '▢';
     wcMaximizeBtn.title = maximized ? 'Restore Down' : 'Maximize';
   }
+}
+
+
+/* ─────────────────────────────────────────────────────────
+   CTMS / NBE extension — KYC & AML and Corporate tabs
+   Columns added by avmf_ctms_nbe_migration.sql (run that first).
+   Each row: [form field name, ClientMasterRecords column, kind]
+   ───────────────────────────────────────────────────────── */
+const CTMS_FIELDS = [
+  ['faydaId','fayda_id','text'],
+  ['faydaIssueDate','fayda_issue_date','date'],
+  ['idIssueCountry','id_issue_country','text'],
+  ['idIssuedDate','id_issued_date','date'],
+  ['tin','tin','text'],
+  ['kycStatus','kyc_status','list'],
+  ['lastKycDate','last_kyc_date','date'],
+  ['kycTier','kyc_tier','text'],
+  ['cbsRiskCode','cbs_risk_code','list'],
+  ['isPep','is_pep','bool'],
+  ['isStaff','is_staff','bool'],
+  ['pepDetails','pep_details','area'],
+  ['sourceOfFunds','source_of_funds','text'],
+  ['sourceOfWealth','source_of_wealth','text'],
+  ['sourceOfIncome','source_of_income','text'],
+  ['totalAssets','total_assets','num'],
+  ['netWorth','net_worth','num'],
+  ['accountTurnover','account_turnover','num'],
+  ['birthPlace','birth_place','text'],
+  ['motherName','mother_name','text'],
+  ['grandfatherName','grandfather_name','text'],
+  ['nomMinorGuard','nom_minor_guard','text'],
+  ['secondaryCif','secondary_cif','text'],
+  ['countryPrefix','country_prefix','text'],
+  ['residenceType','residence_type','list'],
+  ['region','region','list'],
+  ['subCity','sub_city','text'],
+  ['woreda','woreda','text'],
+  ['permanentAddress1','permanent_address1','text'],
+  ['permanentAddress2','permanent_address2','text'],
+  ['permanentAddress3','permanent_address3','text'],
+  ['permanentAddress4','permanent_address4','text'],
+  ['permanentCityName','permanent_city_name','text'],
+  ['permanentState','permanent_state','text'],
+  ['permanentZipCode','permanent_zip_code','text'],
+  ['permanentCountry','permanent_country','text'],
+  ['isInstitutionRelatedParty','is_institution_related_party','bool'],
+  ['relatedPartyBasis','related_party_basis','text'],
+  ['commercialName','commercial_name','text'],
+  ['legalFormType','legal_form_type','list'],
+  ['incorporationNo','incorporation_no','text'],
+  ['dateIncorporation','date_incorporation','date'],
+  ['incorporationIssuer','incorporation_issuer','text'],
+  ['incorporationIssuerCountry','incorporation_issuer_country','text'],
+  ['sectorCode','sector_code','text'],
+  ['subSectorCode','sub_sector_code','text'],
+  ['sectorTypeDescription','sector_type_description','text'],
+  ['website','website','text'],
+  ['fatcaStatus','fatca_status','text'],
+  ['annualSales','annual_sales','num'],
+  ['corporateManagerName','corporate_manager_name','text'],
+  ['corporateManagerMobile','corporate_manager_mobile','text'],
+  ['corporateManagerFaydaNumber','corporate_manager_fayda_number','text'],
+  ['businessClosed','business_closed','bool'],
+  ['businessClosedDate','business_closed_date','date']
+];
+
+function populateForm(rec) {
+  populateFormBase(rec);
+  if (!rec) return;
+  CTMS_FIELDS.forEach(([name, col, kind]) => {
+    const el = document.querySelector(`[name="${name}"]`);
+    if (!el) return;
+    if (kind === 'bool') el.checked = !!rec[col];
+    else el.value = rec[col] ?? '';
+  });
+}
+
+function collectForm() {
+  const payload = collectFormBase();
+  CTMS_FIELDS.forEach(([name, col, kind]) => {
+    const el = document.querySelector(`[name="${name}"]`);
+    if (!el) return;
+    if (kind === 'bool') { payload[col] = el.checked; return; }
+    const v = el.value.trim();
+    payload[col] = v === '' ? null : (kind === 'num' ? +v : v);
+  });
+  return payload;
+}
+
+function clearForm() {
+  clearFormBase();
+  // clearFormBase skips checkboxes (its selector excludes them), so a ticked PEP flag would leak into the next new client
+  document.querySelectorAll('.tab-panel input[type="checkbox"]').forEach(el => { el.checked = false; });
+  const cp = document.querySelector('[name="countryPrefix"]');
+  if (cp) cp.value = '+251';
+}
+
+// Extra required-field rules (the base rules above still apply)
+function validateForm(payload) {
+  const errors = validateFormBase(payload);
+  const need = (cond, label, name, tab) => {
+    if (!cond) return;
+    errors.push({ label, name, tab });
+    const el = document.querySelector(`[name="${name}"]`);
+    if (el) el.classList.add('field-error');
+  };
+  need(payload.is_pep && !payload.pep_details, 'PEP Details', 'pepDetails', 'kyc');
+  need(payload.is_institution_related_party && !payload.related_party_basis, 'Related-party basis', 'relatedPartyBasis', 'kyc');
+  if (payload.client_type === 'Corporate') {
+    need(!payload.commercial_name, 'Commercial Name', 'commercialName', 'corporate');
+    need(!payload.incorporation_no, 'Incorporation No.', 'incorporationNo', 'corporate');
+  }
+  return errors;
 }
