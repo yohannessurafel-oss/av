@@ -123,6 +123,8 @@
           <button class="tab" data-tab="address">Address</button>
           <button class="tab" data-tab="employment">Employment</button>
           <button class="tab" data-tab="special">Special Offers</button>
+          <button class="tab" data-tab="kyc">KYC &amp; AML</button>
+          <button class="tab" data-tab="corporate">Corporate</button>
         </div>
 
         <!-- Tab Panels -->
@@ -620,6 +622,57 @@
             </div>
           </div>
 
+          <div id="tab-kyc" class="tab-panel">
+            <div class="card-header-banner">KYC, AML &amp; Regulatory Details (CTMS / NBE)</div>
+            <div class="form-grid">
+              <div class="card-header-banner" style="margin-top:6px;font-size:12px;opacity:.85">Fayda &amp; Identification</div>
+              <div class="field-pair-row"><div class="form-field"><label>Fayda ID</label><input type="text" name="faydaId"/></div><div class="form-field"><label>Fayda Issue Date</label><input type="date" name="faydaIssueDate"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>ID Issuing Country (ISO, e.g. ET)</label><input type="text" name="idIssueCountry"/></div><div class="form-field"><label>ID Issued Date</label><input type="date" name="idIssuedDate"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>TIN</label><input type="text" name="tin"/></div></div>
+              <div class="card-header-banner" style="margin-top:14px;font-size:12px;opacity:.85">KYC &amp; AML</div>
+              <div class="field-pair-row"><div class="form-field"><label>KYC Status</label><input type="text" name="kycStatus" list="dl-kycStatus"/><datalist id="dl-kycStatus"><option value="Pending"></option><option value="Verified"></option><option value="Expired"></option><option value="Rejected"></option></datalist></div><div class="form-field"><label>Last KYC Date</label><input type="date" name="lastKycDate"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>KYC Tier</label><input type="text" name="kycTier"/></div><div class="form-field"><label>Risk Rating</label><input type="text" name="cbsRiskCode" list="dl-cbsRiskCode"/><datalist id="dl-cbsRiskCode"><option value="Low"></option><option value="Medium"></option><option value="High"></option></datalist></div></div>
+              <div class="field-pair-row"><div class="form-field"><label><input type="checkbox" name="isPep"/> Politically Exposed Person (PEP)</label></div><div class="form-field"><label><input type="checkbox" name="isStaff"/> Staff member</label></div></div>
+              <div class="field-pair-row"><div class="form-field full"><label>PEP Details (position / relationship)</label><textarea name="pepDetails" rows="2"></textarea></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Source of Funds</label><input type="text" name="sourceOfFunds"/></div><div class="form-field"><label>Source of Wealth</label><input type="text" name="sourceOfWealth"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Source of Income</label><input type="text" name="sourceOfIncome"/></div></div>
+              <div class="card-header-banner" style="margin-top:14px;font-size:12px;opacity:.85">Financial Profile</div>
+              <div class="field-pair-row"><div class="form-field"><label>Total Assets (ETB)</label><input type="number" step="0.01" name="totalAssets"/></div><div class="form-field"><label>Net Worth (ETB)</label><input type="number" step="0.01" name="netWorth"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Account Turnover (ETB)</label><input type="number" step="0.01" name="accountTurnover"/></div></div>
+              <div class="card-header-banner" style="margin-top:14px;font-size:12px;opacity:.85">Additional Personal Details</div>
+              <div class="field-pair-row"><div class="form-field"><label>Place of Birth</label><input type="text" name="birthPlace"/></div><div class="form-field"><label>Mother's Name</label><input type="text" name="motherName"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Grandfather's Name</label><input type="text" name="grandfatherName"/></div><div class="form-field"><label>Guardian (if minor)</label><input type="text" name="nomMinorGuard"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Secondary CIF</label><input type="text" name="secondaryCif"/></div><div class="form-field"><label>Phone Country Prefix</label><input type="text" name="countryPrefix"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Residence Type</label><input type="text" name="residenceType" list="dl-residenceType"/><datalist id="dl-residenceType"><option value="Owned"></option><option value="Rented"></option><option value="Family"></option><option value="Other"></option></datalist></div></div>
+              <div class="card-header-banner" style="margin-top:14px;font-size:12px;opacity:.85">Regional &amp; Permanent Address</div>
+              <div class="field-pair-row"><div class="form-field"><label>Region</label><input type="text" name="region" list="dl-region"/><datalist id="dl-region"><option value="Addis Ababa"></option><option value="Afar"></option><option value="Amhara"></option><option value="Benishangul-Gumuz"></option><option value="Central Ethiopia"></option><option value="Dire Dawa"></option><option value="Gambela"></option><option value="Harari"></option><option value="Oromia"></option><option value="Sidama"></option><option value="Somali"></option><option value="South Ethiopia"></option><option value="South West Ethiopia"></option><option value="Tigray"></option></datalist></div><div class="form-field"><label>Sub-city / Zone</label><input type="text" name="subCity"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Woreda / Kebele</label><input type="text" name="woreda"/></div><div class="form-field"><label>Permanent Address 1</label><input type="text" name="permanentAddress1"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Permanent Address 2</label><input type="text" name="permanentAddress2"/></div><div class="form-field"><label>Permanent Address 3</label><input type="text" name="permanentAddress3"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Permanent Address 4</label><input type="text" name="permanentAddress4"/></div><div class="form-field"><label>Permanent City</label><input type="text" name="permanentCityName"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Permanent Region / State</label><input type="text" name="permanentState"/></div><div class="form-field"><label>Permanent Zip Code</label><input type="text" name="permanentZipCode"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Permanent Country</label><input type="text" name="permanentCountry"/></div></div>
+              <div class="card-header-banner" style="margin-top:14px;font-size:12px;opacity:.85">Institution Related Party (NBE)</div>
+              <div class="field-pair-row"><div class="form-field"><label><input type="checkbox" name="isInstitutionRelatedParty"/> Related party of the institution (director, shareholder, staff or relative)</label></div><div class="form-field"><label>Basis / relationship</label><input type="text" name="relatedPartyBasis"/></div></div>
+            </div>
+          </div>
+
+          <div id="tab-corporate" class="tab-panel">
+            <div class="card-header-banner">Corporate Client Details (Corporate clients only)</div>
+            <div class="form-grid">
+              <div class="card-header-banner" style="margin-top:6px;font-size:12px;opacity:.85">Corporate Registration</div>
+              <div class="field-pair-row"><div class="form-field"><label>Commercial / Trade Name</label><input type="text" name="commercialName"/></div><div class="form-field"><label>Legal Form</label><input type="text" name="legalFormType" list="dl-legalFormType"/><datalist id="dl-legalFormType"><option value="Sole Proprietorship"></option><option value="Partnership"></option><option value="Private Limited Company"></option><option value="Share Company"></option><option value="Cooperative"></option><option value="Association"></option><option value="Other"></option></datalist></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Incorporation / Registration No.</label><input type="text" name="incorporationNo"/></div><div class="form-field"><label>Date of Incorporation</label><input type="date" name="dateIncorporation"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Registration Issuer</label><input type="text" name="incorporationIssuer"/></div><div class="form-field"><label>Issuer Country (ISO, e.g. ET)</label><input type="text" name="incorporationIssuerCountry"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Sector Code</label><input type="text" name="sectorCode"/></div><div class="form-field"><label>Sub-sector Code</label><input type="text" name="subSectorCode"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Sector Description</label><input type="text" name="sectorTypeDescription"/></div><div class="form-field"><label>Website</label><input type="text" name="website"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>FATCA Status</label><input type="text" name="fatcaStatus"/></div><div class="form-field"><label>Annual Sales (ETB)</label><input type="number" step="0.01" name="annualSales"/></div></div>
+              <div class="card-header-banner" style="margin-top:14px;font-size:12px;opacity:.85">Corporate Manager</div>
+              <div class="field-pair-row"><div class="form-field"><label>Manager Name</label><input type="text" name="corporateManagerName"/></div><div class="form-field"><label>Manager Mobile</label><input type="text" name="corporateManagerMobile"/></div></div>
+              <div class="field-pair-row"><div class="form-field"><label>Manager Fayda Number</label><input type="text" name="corporateManagerFaydaNumber"/></div></div>
+              <div class="card-header-banner" style="margin-top:14px;font-size:12px;opacity:.85">Business Status</div>
+              <div class="field-pair-row"><div class="form-field"><label><input type="checkbox" name="businessClosed"/> Business closed</label></div><div class="form-field"><label>Closed Date</label><input type="date" name="businessClosedDate"/></div></div>
+            </div>
+          </div>
         </div><!-- /tab-panels -->
 
         <div class="sub-footer-token" id="statusBar">Status: Ready</div>
