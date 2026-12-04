@@ -96,6 +96,15 @@
           <input type="text" id="rpRefNo" placeholder="e.g. RCPT-0512"
                  style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
         </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Payment Mode</label>
+          <select id="rpMode" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+            <option value="CASH">Cash</option>
+            <option value="TRANSFER">Bank transfer</option>
+            <option value="CHEQUE">Cheque</option>
+            <option value="MOBILE">Mobile money</option>
+          </select>
+        </div>
       </div>
 
       <button id="rpPostBtn" style="padding:12px 28px; background:#16a34a; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:15px;">
