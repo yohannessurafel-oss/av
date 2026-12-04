@@ -30,13 +30,27 @@ async function sbFetch(path, opts = {}) {
   return res.json();
 }
 
-async function sbRpc(fnName, params) {
+// ── Operator identity (same self-reported mechanism as client-maintenance.js) ──
+// There is no login in this app, so this is a name typed once and kept in the browser.
+// It is recorded as maker_id on the ledger row for CTMS; it is not authentication.
+const OPERATOR_STORAGE_KEY = 'avmf_operator_name';
+function getOperatorName() {
+  let name = localStorage.getItem(OPERATOR_STORAGE_KEY);
+  while (!name) {
+    name = (window.prompt('Enter your name (recorded as the operator on posted transactions):') || '').trim();
+  }
+  localStorage.setItem(OPERATOR_STORAGE_KEY, name);
+  return name;
+}
+
+async function sbRpc(fnName, params, extraHeaders = {}) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
     method: 'POST',
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      ...extraHeaders
     },
     body: JSON.stringify(params)
   });
@@ -157,6 +171,8 @@ async function postRepayment() {
   const penalty  = parseFloat(document.getElementById('rpPenalty').value || 0);
   const payDate  = document.getElementById('rpPayDate').value || new Date().toISOString().split('T')[0];
   const refNo    = document.getElementById('rpRefNo').value.trim();
+  const txnMode  = document.getElementById('rpMode')?.value || 'CASH';
+  const operator = getOperatorName();
 
   if (!amount || amount <= 0) { toast('Enter a valid amount received.', 'warning'); return; }
 
@@ -170,7 +186,12 @@ async function postRepayment() {
       p_penalty_collected: penalty || 0,
       p_payment_date:      payDate,
       p_ref_no:            refNo || null,
-      p_posted_by:         (window.currentUserEmail || null)
+      p_posted_by:         (window.currentUserEmail || operator)
+    }, {
+      // Read by the trg_ctms_loan_ledger_defaults trigger (avmf_cbs_wiring.sql) and stored on the ledger row.
+      // Percent-encoded so non-ASCII (e.g. Amharic) names survive HTTP headers.
+      'x-avmf-operator': encodeURIComponent(operator),
+      'x-avmf-txn-mode': encodeURIComponent(txnMode)
     });
 
     let msg = `Posted ${result.ref}: ${fmt(result.total_principal_paid)} principal + ${fmt(result.total_interest_paid)} interest. New balance: ${fmt(result.new_balance)} ETB.`;
