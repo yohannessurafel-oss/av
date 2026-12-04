@@ -30,17 +30,19 @@ async function sbFetch(path, opts = {}) {
   return res.json();
 }
 
-// ── Operator identity (same self-reported mechanism as client-maintenance.js) ──
-// There is no login in this app, so this is a name typed once and kept in the browser.
-// It is recorded as maker_id on the ledger row for CTMS; it is not authentication.
-const OPERATOR_STORAGE_KEY = 'avmf_operator_name';
+// ── Staff ID (the CBS has no login, so this is self-reported, kept in this browser) ──
+// CTMS requires Maker_Id to be letters and digits only (1-50 characters), so a staff ID is asked for
+// instead of a free-text name. It is recorded as maker_id on the ledger row; it is not authentication.
+const STAFF_ID_STORAGE_KEY = 'avmf_staff_id';
+const STAFF_ID_PATTERN = /^[A-Za-z0-9]{1,50}$/;
 function getOperatorName() {
-  let name = localStorage.getItem(OPERATOR_STORAGE_KEY);
-  while (!name) {
-    name = (window.prompt('Enter your name (recorded as the operator on posted transactions):') || '').trim();
+  let id = localStorage.getItem(STAFF_ID_STORAGE_KEY);
+  while (!id || !STAFF_ID_PATTERN.test(id)) {
+    id = (window.prompt('Enter your staff ID (letters and digits only, e.g. AVMF0123):') || '').trim();
+    if (id && !STAFF_ID_PATTERN.test(id)) toast('Staff ID may contain only letters and digits.', 'warning');
   }
-  localStorage.setItem(OPERATOR_STORAGE_KEY, name);
-  return name;
+  localStorage.setItem(STAFF_ID_STORAGE_KEY, id);
+  return id;
 }
 
 async function sbRpc(fnName, params, extraHeaders = {}) {
