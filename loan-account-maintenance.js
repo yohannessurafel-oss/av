@@ -140,9 +140,19 @@ const FIELD_MAP = {
   maintCreatedOn:             'created_on',
   maintModifiedBy:            'modified_by',
   maintModifiedOn:            'modified_on',
+  // ── CTMS / NBE fields (columns from avmf_ctms_nbe_migration.sql) ──
+  maintSanctionLevel:         'sanction_level',
+  maintRelatedPartyLoan:      'is_related_party_loan',
+  maintNbeClass:              'nbe_classification',   // display only — set by nbe_refresh_classification()
+  maintClassDate:             'classification_date',  // display only
+  maintProvRate:              'provision_rate',       // display only
+  maintProvAmount:            'provision_amount',     // display only
+  maintNpaDate:               'npa_date',             // display only
+  maintRestructured:          'is_restructured',      // display only — set by the restructuring process
 };
+const CTMS_LOAN_COLS = ['sanction_level', 'is_related_party_loan'];
 
-const READ_ONLY = new Set(['maintCreatedOn', 'maintModifiedOn']);
+const READ_ONLY = new Set(['maintCreatedOn', 'maintModifiedOn', 'maintNbeClass', 'maintClassDate', 'maintProvRate', 'maintProvAmount', 'maintNpaDate', 'maintRestructured']);
 
 /* Financial terms that must not change silently once a loan is
    Sanctioned or later — see header comment. */
@@ -192,12 +202,18 @@ function formToRecord() {
   return rec;
 }
 
-function recordToForm(rec) {
+function recordToFormBase(rec) {
   Object.entries(FIELD_MAP).forEach(([htmlId, dbCol]) => {
     setField(htmlId, rec[dbCol] ?? '');
   });
   const sel = document.getElementById('maintBranchId');
   if (sel) sel.dispatchEvent(new Event('change'));
+}
+
+function recordToForm(rec) {
+  recordToFormBase(rec);
+  setField('maintRestructured', rec.is_restructured ? 'Yes' : 'No');
+  setField('maintProvRate', rec.provision_rate === null || rec.provision_rate === undefined ? '' : (rec.provision_rate * 100).toFixed(2) + '%');
 }
 
 /* ── Auto-compute: Effective Rate ────────────────────────── */
@@ -321,10 +337,15 @@ async function lookupClientName(clientId) {
   if (!clientId) { setField('maintClientName', ''); return; }
   try {
     const rows = await sbFetch(
-      `ClientMasterRecords?client_id=eq.${encodeURIComponent(clientId)}&select=client_name,first_name,middle_name,last_name&limit=1`
+      `ClientMasterRecords?client_id=eq.${encodeURIComponent(clientId)}&select=client_name,first_name,middle_name,last_name,is_institution_related_party&limit=1`
     );
     if (rows && rows[0]) {
       const r = rows[0];
+      // NBE insider lending: a related-party client's loan should be flagged. Only auto-tick (never untick), and only while editing.
+      if (r.is_institution_related_party && currentMode !== 'view') {
+        setField('maintRelatedPartyLoan', true);
+        toast('Client is flagged as a related party of the institution: loan marked as related-party.', 'warning', 5000);
+      }
       const name = r.client_name ||
         [r.first_name, r.middle_name, r.last_name].filter(Boolean).join(' ');
       setField('maintClientName', name);
@@ -430,11 +451,24 @@ async function saveRecord() {
       // which this path previously skipped entirely (unlike
       // loan-application.js / group-loan-projection.js, which always
       // create both). See loan_account_maintenance_fixes.sql.
+      // create_loan_account_direct only knows the original columns, so the CTMS fields are kept out
+      // of p_record and written with a second request afterwards.
+      const ctmsExtra = {};
+      CTMS_LOAN_COLS.forEach(c => { ctmsExtra[c] = rec[c] ?? null; delete rec[c]; });
       await sbRpc('create_loan_account_direct', {
         p_application_id: rec.application_id,
         p_branch_id:      rec.branch_id || null,
         p_record:         rec
       });
+      try {
+        if (ctmsExtra.sanction_level || ctmsExtra.is_related_party_loan) {
+          await sbFetch(`${TABLE}?application_id=eq.${encodeURIComponent(rec.application_id)}`, {
+            method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify(ctmsExtra)
+          });
+        }
+      } catch (e) {
+        toast(`Loan created, but CTMS/NBE details were not saved (${e.message}). Use Edit to add them.`, 'warning', 8000);
+      }
       toast(`Account ${rec.application_id} created.`, 'success');
     } else {
       const { application_id, application_status: newStatus, ...otherFields } = rec;
