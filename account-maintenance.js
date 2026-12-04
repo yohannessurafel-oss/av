@@ -106,10 +106,41 @@ const FIELD_MAP = {
   accRemarks:      'remarks',
   accCreatedBy:    'created_by',
   accCreatedOn:    'created_on',           // display only — set by DB
+  // ── CTMS / NBE fields (columns from avmf_ctms_nbe_migration.sql) ──
+  accAcctName:             'account_name',
+  accProductType:          'product_type',
+  accPurposeCode:          'purpose_code',
+  accAccountPurpose:       'account_purpose',
+  accSourceFunds:          'source_funds',
+  accActivationMode:       'activation_mode',
+  accActivationRequestDate:'activation_request_date',
+  accOpenMethod:           'open_method',
+  accCifOfficer:           'cif_officer',
+  accRestrictionFlag:      'restriction_flag',
+  accPermanentHold:        'permanent_hold_indicator',
+  accOverdraft:            'overdraft_option',
+  accBeneficiary:          'beneficiary',
+  accBeneficiaryComment:   'beneficiary_comment',
+  accNomMinorGuard:        'nom_minor_guard',
+  accSecondaryCust:        'secondary_customer_id',
+  accBusinessRegNo:        'business_reg_no',
+  accCoreBankRisk:         'core_bank_risk',
+  accCfRiskComment:        'cf_risk_comment',
+  accCloseDate:            'close_date',           // display only — set when the account is closed
+  accBalanceDate:          'balance_date',         // display only — set by DB trigger
+  accUpdatedAt:            'updated_at',           // display only — set by DB trigger
 };
 
+/* Columns added for CTMS, used to send them in a second write after account opening */
+const CTMS_ACCT_COLS = [
+  'account_name','product_type','purpose_code','account_purpose','source_funds','activation_mode',
+  'activation_request_date','open_method','cif_officer','restriction_flag','permanent_hold_indicator',
+  'overdraft_option','beneficiary','beneficiary_comment','nom_minor_guard','secondary_customer_id',
+  'business_reg_no','core_bank_risk','cf_risk_comment'
+];
+
 /* Read-only display fields — never sent to DB */
-const READ_ONLY = new Set(['accCreatedOn', 'accClientName', 'accBranchName']);
+const READ_ONLY = new Set(['accCreatedOn', 'accClientName', 'accBranchName', 'accCloseDate', 'accBalanceDate', 'accUpdatedAt']);
 // currentBalance is writable — must be sent to DB (not generated, not readonly in schema)
 
 let currentMode = 'view';
@@ -151,6 +182,7 @@ function clearForm() {
     if (id === 'accountStatus') { setField(id, 'Active');  return; }
     if (id === 'accCurrencyId') { setField(id, 'ETB');     return; }
     if (id === 'initialDeposit' || id === 'currentBalance') { setField(id, '0'); return; }
+    if (id === 'accRestrictionFlag' || id === 'accPermanentHold' || id === 'accOverdraft') { setField(id, 'N'); return; }
     setField(id, '');
   });
   setField('accClientName', '');
@@ -172,7 +204,7 @@ function formToRecord() {
   return rec;
 }
 
-function recordToForm(rec) {
+function recordToFormBase(rec) {
   Object.entries(FIELD_MAP).forEach(([htmlId, dbCol]) => {
     setField(htmlId, rec[dbCol] ?? '');
   });
@@ -184,6 +216,16 @@ function recordToForm(rec) {
       year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
     }));
   }
+}
+
+function recordToForm(rec) {
+  recordToFormBase(rec);
+  const fmt = v => v ? new Date(v).toLocaleString('en-ET', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+  setField('accBalanceDate', fmt(rec.balance_date));
+  setField('accUpdatedAt',   fmt(rec.updated_at));
+  setField('accCloseDate',   rec.close_date ?? '');
+  // Older accounts have NULL here; show the DB default meaning
+  ['accRestrictionFlag','accPermanentHold','accOverdraft'].forEach(id => { if (!document.getElementById(id)?.value) setField(id, 'N'); });
 }
 
 /* ── Branch Dropdown ───────────────────────────────────── */
@@ -371,6 +413,17 @@ async function saveRecord() {
   if (!rec.client_id)      { toast('Client ID is required.', 'warning'); document.getElementById('accClientId')?.focus(); return; }
   if (!rec.branch_id)      { toast('Branch is required.', 'warning'); return; }
   if (!rec.account_type)   { toast('Account Type is required.', 'warning'); return; }
+  // CTMS-mandatory fields that cannot be worked out automatically — required for NEW accounts only,
+  // so existing accounts can still be edited before these are back-filled.
+  if (currentMode === 'add' || !_currentAccountNumber) {
+    const missing = [['purpose_code','Purpose Code','accPurposeCode'],['activation_mode','Activation Mode','accActivationMode'],
+                     ['open_method','Opening Method','accOpenMethod']].filter(([c]) => !rec[c]);
+    if (missing.length) {
+      toast('Required for CTMS: ' + missing.map(m => m[1]).join(', '), 'warning');
+      document.getElementById(missing[0][2])?.focus();
+      return;
+    }
+  }
 
   setSB('Saving…');
 
@@ -394,6 +447,19 @@ async function saveRecord() {
         p_created_by:     rec.created_by || null,
         p_gl_deposit_liability_code: ACCOUNT_TYPE_GL_MAP[rec.account_type] || '41100'
       });
+      // post_account_opening only knows the original columns, so the CTMS fields are written
+      // with a second request. If it fails the account still exists; use Edit to complete it.
+      try {
+        const extras = {};
+        CTMS_ACCT_COLS.forEach(c => { if (rec[c] !== undefined && rec[c] !== null) extras[c] = rec[c]; });
+        if (Object.keys(extras).length) {
+          await sbFetch(`${TABLE}?account_number=eq.${encodeURIComponent(rec.account_number)}`, {
+            method: 'PATCH', prefer: 'return=minimal', body: JSON.stringify(extras)
+          });
+        }
+      } catch (e) {
+        toast(`Account opened, but CTMS details were not saved (${e.message}). Open it in Edit mode and save again.`, 'warning', 8000);
+      }
       toast(
         result?.gl_posted
           ? `Account ${rec.account_number} opened — deposit posted to GL (${result.gl_dr_account} / ${result.gl_cr_account}).`
@@ -434,10 +500,11 @@ async function deleteRecord() {
     await sbFetch(`${TABLE}?account_number=eq.${encodeURIComponent(_currentAccountNumber)}`, {
       method: 'PATCH',
       prefer: 'return=minimal',
-      body: JSON.stringify({ account_status: 'Closed' })
+      body: JSON.stringify({ account_status: 'Closed', close_date: new Date().toLocaleDateString('en-CA') })
     });
     toast(`Account ${_currentAccountNumber} closed.`, 'success');
     setField('accountStatus', 'Closed');
+    setField('accCloseDate', new Date().toLocaleDateString('en-CA'));
     setMode('view');
     const cid = getField('accClientId');
     if (cid) await loadClientAccounts(cid);
