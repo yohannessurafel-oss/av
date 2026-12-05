@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AVMF — Repayment Verification</title>
+<link rel="stylesheet" href="style2.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<div class="window-container">
+
+  <!-- ══ Title Bar ══════════════════════════════════════ -->
+  <div class="title-bar">
+    <div class="title-branding-block">
+      <svg class="header-logo-svg" viewBox="0 0 100 100">
+        <path d="M25,35 C30,20 45,15 65,18 C75,20 85,28 88,38 C90,45 80,55 83,62 C85,68 92,72 90,78 C88,84 80,82 76,88 C72,94 65,88 60,82 C55,80 50,92 42,90 C30,88 35,75 28,70 C20,65 12,62 10,52 C8,42 15,38 25,35 Z" fill="#e69c24"/>
+        <path d="M25,35 C30,20 45,15 65,18 C75,20 85,28 88,38 C90,45 80,55 83,62 C74,60 62,54 55,42 C50,48 44,52 38,58 Z" fill="#1b5199"/>
+        <polygon points="45,45 45,35 50,35 50,45" fill="#ffffff"/>
+        <polygon points="53,45 53,32 58,32 58,45" fill="#ffffff"/>
+        <polygon points="61,45 61,30 66,30 66,45" fill="#ffffff"/>
+        <polyline points="35,42 45,48 68,36" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+      </svg>
+      <div class="title-text-block">
+        <span class="title-main">Africa Village Microfinance</span>
+        <span class="title-sub">Repayment Verification (Checker)</span>
+      </div>
+    </div>
+    <div class="title-meta">
+      <span id="systemDate" class="title-date"></span>
+      <span class="title-user">👤 Checker</span>
+    </div>
+    <div class="window-controls">
+      <span title="Minimize">─</span>
+      <span title="Maximize">▢</span>
+      <span title="Close" class="wc-close" onclick="window.location='indexll.html'">✕</span>
+    </div>
+  </div>
+
+  <div class="content-area" style="padding:20px; max-width:1100px; margin:0 auto;">
+
+    <div class="panel" style="margin-bottom:16px;">
+      <h3 style="margin-top:0;">Unverified Repayments</h3>
+      <p style="font-size:12px; color:#64748b; margin-top:-6px;">
+        A second staff member confirms each posted repayment. You cannot verify an entry you posted yourself.
+        Verification is recorded after posting; it does not stop or reverse a payment.
+      </p>
+      <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+        <div><label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">From</label>
+          <input type="date" id="vfFrom" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;"></div>
+        <div><label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">To</label>
+          <input type="date" id="vfTo" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;"></div>
+        <div><label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Application ID (optional)</label>
+          <input type="text" id="vfApp" style="padding:8px; border:1px solid #cbd5e1; border-radius:6px;"></div>
+        <button id="vfLoadBtn" style="padding:9px 18px; background:#1b5199; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:600;">Load</button>
+        <span style="margin-left:auto; font-size:13px;">You are: <strong id="vfWho">—</strong>
+          <a href="#" id="vfChangeId" style="margin-left:8px; font-size:12px;">change</a></span>
+      </div>
+      <p id="vfStatus" style="font-size:12px; color:#64748b; margin-top:8px;"></p>
+    </div>
+
+    <div class="panel">
+      <div style="overflow-x:auto;">
+        <table id="vfTable" style="width:100%; border-collapse:collapse; font-size:13px;">
+          <thead><tr style="text-align:left; border-bottom:2px solid #e2e8f0;">
+            <th style="padding:6px;"><input type="checkbox" id="vfAll" title="Select all you are allowed to verify"></th>
+            <th style="padding:6px;">Date</th><th style="padding:6px;">Application</th><th style="padding:6px;">Client</th>
+            <th style="padding:6px; text-align:right;">Paid (ETB)</th><th style="padding:6px;">Mode</th>
+            <th style="padding:6px;">Posted by</th><th style="padding:6px;">Reference</th>
+          </tr></thead>
+          <tbody id="vfBody"></tbody>
+        </table>
+      </div>
+      <div style="display:flex; align-items:center; gap:16px; margin-top:14px;">
+        <button id="vfVerifyBtn" disabled style="padding:12px 28px; background:#16a34a; color:#fff; border:none; border-radius:8px; cursor:pointer; font-weight:700; font-size:15px;">Verify selected</button>
+        <span id="vfSelSummary" style="font-size:13px; color:#475569;"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastNotification" class="toast"></div>
+<script src="verify-ledger.js"></script>
+</body>
+</html>
