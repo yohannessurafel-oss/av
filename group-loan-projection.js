@@ -194,13 +194,39 @@ document.getElementById('groupCenterId')?.addEventListener('blur', async functio
   }
 });
 
+/* ── Client compliance notice (KYC / PEP / NBE related party) ─────────────
+   Advisory only: it never blocks lending. The data is entered in the client form (KYC & AML tab). */
+function clientComplianceNotes(c) {
+  const n = [];
+  if (!c) return n;
+  if (c.is_pep) n.push('Politically exposed person: enhanced due diligence required');
+  if (c.is_institution_related_party) n.push('Related party of the institution: insider-lending rules apply (loan will be flagged)');
+  if (!c.kyc_status) n.push('KYC not recorded');
+  else if (c.kyc_status !== 'Verified') n.push('KYC status: ' + c.kyc_status);
+  if (!c.fayda_id) n.push('No Fayda ID on file');
+  return n;
+}
+function showClientCompliance(anchorEl, c) {
+  if (!anchorEl) return;
+  let note = document.getElementById('clientComplianceNote');
+  if (!note) {
+    note = document.createElement('div');
+    note.id = 'clientComplianceNote';
+    note.style.cssText = 'margin-top:6px;padding:6px 10px;border-radius:6px;font-size:12px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;';
+    anchorEl.insertAdjacentElement('afterend', note);
+  }
+  const notes = clientComplianceNotes(c);
+  note.style.display = notes.length ? 'block' : 'none';
+  note.textContent = notes.length ? '\u26A0 ' + notes.join(' \u00B7 ') : '';
+}
+
 /* ── Client Lookup ──────────────────────────────────────── */
 async function lookupClient(clientId) {
   const val = (clientId || '').trim();
   if (!val) return null;
   try {
     const rows = await sbFetch(
-      `${encodeURIComponent(TABLE_CLIENTS)}?client_id=eq.${encodeURIComponent(val)}&select=client_id,first_name,middle_name,last_name,client_name&limit=1`
+      `${encodeURIComponent(TABLE_CLIENTS)}?client_id=eq.${encodeURIComponent(val)}&select=client_id,first_name,middle_name,last_name,client_name,is_pep,is_institution_related_party,kyc_status,fayda_id&limit=1`
     );
     return (rows && rows[0]) ? rows[0] : null;
   } catch (e) {
@@ -220,14 +246,16 @@ function clientDisplayName(rec) {
 async function resolveClientId() {
   const val = document.getElementById('groupClientId')?.value.trim();
   const nameEl = document.getElementById('groupClientName');
-  if (!val) { if (nameEl) nameEl.value = ''; return; }
+  if (!val) { if (nameEl) nameEl.value = ''; showClientCompliance(nameEl, null); return; }
   try {
     const client = await lookupClient(val);
     if (client) {
       if (nameEl) nameEl.value = clientDisplayName(client);
+      showClientCompliance(nameEl, client);
       document.getElementById('groupClientId')?.classList.remove('input-invalid');
     } else {
       if (nameEl) nameEl.value = '';
+      showClientCompliance(nameEl, null);
       document.getElementById('groupClientId')?.classList.add('input-invalid');
       toast('Client ID not found in registry.', 'warning');
     }
