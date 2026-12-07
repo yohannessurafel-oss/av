@@ -26,8 +26,10 @@ const money = v => Number(v || 0).toLocaleString('en-ET', { minimumFractionDigit
 function getStaffId(forcePrompt = false) {
   let id = forcePrompt ? null : localStorage.getItem(STAFF_ID_STORAGE_KEY);
   while (!id || !STAFF_ID_PATTERN.test(id)) {
-    id = (window.prompt('Enter your staff ID (letters and digits only, e.g. AVMF0456):') || '').trim();
-    if (id && !STAFF_ID_PATTERN.test(id)) toast('Staff ID may contain only letters and digits.', 'warning');
+    const input = window.prompt('Enter your staff ID (letters and digits only, e.g. AVMF0456):');
+    if (input === null) return null;
+    id = input.trim();
+    if (!STAFF_ID_PATTERN.test(id)) { toast('Staff ID may contain only letters and digits.', 'warning'); id = null; }
   }
   localStorage.setItem(STAFF_ID_STORAGE_KEY, id);
   return id;
@@ -124,12 +126,18 @@ document.getElementById('vfBody').addEventListener('change', updateSummary);
 document.getElementById('vfAll').addEventListener('change', e => {
   document.querySelectorAll('.vfSel:not(:disabled)').forEach(el => { el.checked = e.target.checked; }); updateSummary();
 });
-document.getElementById('vfChangeId').addEventListener('click', e => { e.preventDefault(); staffId = getStaffId(true); renderWho(); render(); });
+document.getElementById('vfChangeId').addEventListener('click', e => { e.preventDefault(); const n = getStaffId(true); if (n) { staffId = n; renderWho(); render(); } });
 document.getElementById('systemDate') && (document.getElementById('systemDate').textContent = new Date().toLocaleDateString('en-ET', { weekday:'short', year:'numeric', month:'short', day:'numeric' }));
 
 (function init() {
   const d = new Date(), pad = n => String(n).padStart(2, '0'), iso = x => `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
   document.getElementById('vfTo').value = iso(d);
   d.setDate(d.getDate() - 30); document.getElementById('vfFrom').value = iso(d);
-  staffId = getStaffId(); renderWho(); load();
+  staffId = getStaffId();
+  if (!staffId) {
+    document.getElementById('vfStatus').textContent = 'A staff ID is needed to verify repayments. Reload the page to enter it.';
+    document.getElementById('vfWho').textContent = 'not signed in';
+    return;
+  }
+  renderWho(); load();
 })();
