@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AVMF — Aging and Provisioning Report</title>
+<link rel="stylesheet" href="style2.css"/>
+<style>
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-light, #c5daf0);
+}
+.filter-group { display: flex; align-items: center; gap: 8px; }
+.filter-group label { font-size: 12px; font-weight: 700; color: var(--navy-800, #0d3460); }
+.filter-group select,
+.filter-group input { min-width: 140px; }
+.filter-spacer { flex: 1; }
+.btn-export {
+  padding: 8px 16px;
+  background: var(--navy-700, #1a4d80);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-export:hover { background: var(--navy-800, #0d3460); }
+.btn-run {
+  padding: 8px 16px;
+  background: var(--navy-600, #2560a0);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-run:hover { background: var(--navy-800, #0d3460); }
+.provision-total-row td {
+  font-weight: 800;
+  color: #b91c1c;
+  background: #f8fafc;
+  border-top: 2px solid var(--navy-800, #0d3460) !important;
+}
+.cat-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.cat-performing  { background: #e8f8ee; color: #1a7a3c; }
+.cat-substandard { background: #fde0e0; color: #b91c1c; }
+.cat-doubtful    { background: #fbcaca; color: #b91c1c; }
+.cat-loss        { background: #f3d2d2; color: #7f1d1d; }
+.warn-box { margin: 10px 16px 0; padding: 8px 12px; border: 1px solid #f59e0b; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 12px; }
+.warn-box ul { margin: 4px 0 0 18px; padding: 0; }
+.ok-box { margin: 10px 16px 0; padding: 8px 12px; border: 1px solid #16a34a; background: #e8f8ee; color: #166534; border-radius: 6px; font-size: 12px; }
+.neg { color: #b91c1c; font-weight: 700; }
+.rep-sub td { font-weight: 700; background: #f8fafc; }
+.sign-block { display: flex; gap: 40px; margin: 22px 16px 8px; font-size: 12px; }
+.sign-block div { flex: 1; border-top: 1px solid #334155; padding-top: 4px; }
+@media print {
+  .sidebar, .title-bar, .filter-bar, .context-badge-bar, .no-print, .sub-footer-token { display: none !important; }
+  .workspace, .window-container, .main-content { display: block !important; height: auto !important; overflow: visible !important; }
+  table { font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="window-container">
+  <div class="title-bar">
+    <div class="title-branding-block">
+      <svg class="header-logo-svg" viewBox="0 0 100 100">
+        <path d="M25,35 C30,20 45,15 65,18 C75,20 85,28 88,38 C90,45 80,55 83,62 C85,68 92,72 90,78 C88,84 80,82 76,88 C72,94 65,88 60,82 C55,80 50,92 42,90 C30,88 35,75 28,70 C20,65 12,62 10,52 C8,42 15,38 25,35 Z" fill="#e69c24"/>
+        <path d="M25,35 C30,20 45,15 65,18 C75,20 85,28 88,38 C90,45 80,55 83,62 C74,60 62,54 55,42 C50,48 44,52 38,58 Z" fill="#1b5199"/>
+        <polygon points="45,45 45,35 50,35 50,45" fill="#ffffff"/>
+        <polygon points="53,45 53,32 58,32 58,45" fill="#ffffff"/>
+        <polygon points="61,45 61,30 66,30 66,45" fill="#ffffff"/>
+        <polyline points="35,42 45,48 68,36" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+      </svg>
+      <div class="title-text-block">
+        <span class="title-main">Africa Village Microfinance</span>
+        <span class="title-sub">NBE Reports — Aging and Provisioning Report (MFI/28/2016)</span>
+      </div>
+    </div>
+    <div class="window-controls">
+      <span title="Close" class="wc-close" onclick="window.location='nbe-reports.html'">✕</span>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="sidebar">
+      <div class="sidebar-header" style="cursor:pointer; background: var(--navy-900);" onclick="window.location='nbe-reports.html'">
+        ← Back to NBE Reports
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="module-view active">
+        <div class="context-badge-bar">
+          <span class="badge-icon">📅</span>
+          Aging and Provisioning Report — NBE Directive MFI/28/2016 (quarterly, due within four weeks of quarter end)
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label>Quarter ending</label>
+            <select id="fQuarter"><option value="">Loading…</option></select>
+          </div>
+          <div class="filter-spacer"></div>
+          <button class="btn-export" id="btnCsv">Export CSV ⬇</button>
+          <button class="btn-export" id="btnPrint">Print / Save PDF</button>
+        </div>
+
+        <div id="banner"></div>
+
+        <div style="padding:12px 16px; overflow-x:auto;">
+          <h3 style="margin:0 0 4px;" id="repTitle">Aging and Provisioning Report</h3>
+          <div style="font-size:12px; color:#475569; margin-bottom:8px;" id="repSub">&nbsp;</div>
+          <table class="ledger-grid" style="width:100%; white-space:nowrap;" id="repTable">
+            <thead>
+              <tr>
+                <th>No.</th><th>Description</th>
+                <th class="text-right">Loans in arrears (a)</th>
+                <th class="text-right">Outstanding loan (b)</th>
+                <th class="text-right">Acceptable collateral (c)</th>
+                <th class="text-right">Net of collateral (d = b − c)</th>
+                <th class="text-right">NBE rate (e)</th>
+                <th class="text-right">Required provision (f = d × e)</th>
+                <th class="text-right">MFI rate (g)</th>
+                <th class="text-right">Actual provision (h)</th>
+                <th class="text-right">Excess reserve (h − f)</th>
+              </tr>
+            </thead>
+            <tbody id="repBody"><tr><td colspan="11" class="text-center gray-text italic">Choose a quarter.</td></tr></tbody>
+          </table>
+          <table style="font-size:12px; margin-top:14px;" id="footTable">
+            <tr><td style="padding:2px 14px 2px 0;">Total amount of loans written off in this quarter</td><td class="text-right" id="ftWo">—</td></tr>
+            <tr><td style="padding:2px 14px 2px 0;">Aggregate value of loans written off to date</td><td class="text-right" id="ftWoTd">—</td></tr>
+            <tr><td style="padding:2px 14px 2px 0;">Total value of principal recovered in this period (on loans previously written off)</td><td class="text-right" id="ftRec">—</td></tr>
+            <tr><td style="padding:2px 14px 2px 0;">Aggregate value of loans recovered to date</td><td class="text-right" id="ftRecTd">—</td></tr>
+          </table>
+          <div class="sign-block">
+            <div>Name of the officer: <strong id="sgName">&nbsp;</strong></div>
+            <div>Designation: <strong id="sgDes">&nbsp;</strong></div>
+            <div>Signature</div><div>Date</div>
+          </div>
+          <div style="font-size:11px; color:#64748b; margin:6px 16px 0;">All amounts in Birr. Classification and provisioning follow MFI/28/2016 articles 7 and 8: the entire outstanding loan is classified, and only cash deposits and federal government securities are deducted.</div>
+        </div>
+
+        <div style="padding:0 16px 12px; overflow-x:auto;" class="detail-wrap">
+          <h4 style="margin:10px 0 6px;">Non-performing loans in this quarter</h4>
+          <table class="ledger-grid" style="width:100%; white-space:nowrap;">
+            <thead><tr><th>Application</th><th>Client</th><th class="text-right">Days past due</th><th>Category</th>
+              <th class="text-right">Outstanding</th><th class="text-right">Collateral deducted</th><th class="text-right">Rate</th><th class="text-right">Required provision</th><th>Note</th></tr></thead>
+            <tbody id="detBody"><tr><td colspan="9" class="text-center gray-text italic">—</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="sub-footer-token" id="statusBar">Status: Ready</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="nbe-aging-provisioning.js"></script>
+</body>
+</html>
