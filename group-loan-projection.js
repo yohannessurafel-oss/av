@@ -625,6 +625,25 @@ async function saveBatch() {
       }
     }
 
+    /* NBE Directive MFI/28/2016 art. 6 limit check: single borrower <= 1%, group <= 4% of total capital,
+       repayment period <= 60 months (180 for housing). Advisory: asks for confirmation, never blocks.
+       If the check cannot run, saving continues as before. */
+    try {
+      const results = await Promise.all(members.map(m => sbRpc('nbe_check_loan_limits', {
+        p_client_id: m.client_id, p_group_id: existingGroupId || null, p_product_id: productId,
+        p_term_months: m.term, p_amount: m.loan_amount, p_exclude_application: null,
+        p_group_extra: batchTotal - m.loan_amount
+      })));
+      const msgs = new Set();
+      results.forEach((r, i) => ((r && r.warnings) || []).forEach(w =>
+        msgs.add(w.startsWith('Total exposure to this group') ? w : `${members[i].client_id}: ${w}`)));
+      if (msgs.size && !confirm('\u26A0 NBE limit warning\n\n' + [...msgs].slice(0, 6).join('\n\n') +
+          (msgs.size > 6 ? `\n\n...and ${msgs.size - 6} more` : '') + '\n\nCreate the batch anyway?')) {
+        toast('Batch creation cancelled.', 'info');
+        return;
+      }
+    } catch (e) { console.warn('NBE limit check unavailable:', e.message); }
+
     /* Confirmation modal */
     if (!confirm(
       `Create group loan batch?\n\n` +

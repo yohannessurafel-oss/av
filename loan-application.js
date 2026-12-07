@@ -574,7 +574,7 @@ function populateDisbursementDates(existingDate) {
 }
 
 /* ── Confirmation Dialog ────────────────────────────────── */
-function showSaveConfirmation(payload, onConfirm) {
+function showSaveConfirmationBase(payload, onConfirm) {
   const fmt = v => v != null && v !== '' ? v : '—';
   const fmtAmt = v => v != null ? 'ETB ' + Number(v).toLocaleString('en-ET', { minimumFractionDigits: 2 }) : '—';
   const action = currentMode === 'add' ? 'Create New' : 'Update';
@@ -614,6 +614,30 @@ function showSaveConfirmation(payload, onConfirm) {
   document.getElementById('confirmNo').addEventListener('click', () => { overlay.remove(); toast('Save cancelled.'); });
   document.getElementById('confirmYes').addEventListener('click', async () => { overlay.remove(); await onConfirm(); showSaveOkDialog(); });
   overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+/* ── NBE Directive MFI/28/2016 art. 6 limit check ───────────────────────────
+   Single borrower <= 1% and group <= 4% of total capital; repayment period <= 60 months (180 for housing loans).
+   Advisory: the officer is asked to confirm, it never blocks the save. If the check cannot run
+   (function not installed, network error) the save continues as before. */
+async function showSaveConfirmation(payload, onConfirm) {
+  try {
+    const r = await sbRpc('nbe_check_loan_limits', {
+      p_client_id:           payload[COL.client_id] || null,
+      p_group_id:            payload[COL.group_id] || null,
+      p_product_id:          payload[COL.product_id] || null,
+      p_term_months:         parseInt(payload[COL.term]) || null,
+      p_amount:              parseFloat(payload[COL.applied_amount]) || 0,
+      p_exclude_application: payload[COL.application_id] || null,
+      p_group_extra:         0
+    });
+    const w = (r && r.warnings) || [];
+    if (w.length && !window.confirm('\u26A0 NBE limit warning\n\n' + w.join('\n\n') + '\n\nSave this application anyway?')) {
+      toast('Save cancelled.');
+      return;
+    }
+  } catch (e) { console.warn('NBE limit check unavailable:', e.message); }
+  showSaveConfirmationBase(payload, onConfirm);
 }
 
 function showSaveOkDialog() {
