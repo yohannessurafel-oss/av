@@ -133,6 +133,11 @@
               <label>Approved Date</label>
               <input type="date" id="sanctionApprovedDate" class="width-full"/>
             </div>
+            <div class="form-row">
+              <label>Sanction Level *</label>
+              <input type="text" id="sanctionLevel" class="width-full" list="dl-sanctionLevel" placeholder="Approving authority"/>
+              <datalist id="dl-sanctionLevel"><option value="Branch"></option><option value="Regional"></option><option value="Head Office"></option><option value="Board"></option></datalist>
+            </div>
 
             <!-- Application Details (read-only, auto-filled on lookup) -->
             <div class="card-header-banner">Application Details</div>

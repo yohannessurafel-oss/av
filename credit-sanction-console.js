@@ -177,6 +177,7 @@ function populateSanctionForm(rec) {
   setVal('sanctionInterestRate', rec.interest_rate);
   setVal('sanctionRepayAccId', rec.repayment_account_id || rec.main_repayment_account_id);
   setVal('sanctionApprovedBy', rec.approved_by || '');
+  setVal('sanctionLevel', rec.sanction_level || '');
   setVal('sanctionApprovedDate', rec.approved_date || new Date().toISOString().slice(0, 10));
   setVal('sanctionModeOfDisb', rec.mode_of_disbursement || 'Transfer');
   setVal('sanctionFirstDisbDate', rec.first_disbursement_date || '');
@@ -198,11 +199,13 @@ async function saveSanction() {
   const markingRate = parseFloat(getVal('sanctionMarkingRate2')) || 0;
   const repayAccId = getVal('sanctionRepayAccId') || null;
   const approvedBy = getVal('sanctionApprovedBy')?.trim() || null;
+  const sanctionLevel = getVal('sanctionLevel')?.trim() || null;   // approving authority, required by CTMS (Account: sanctionLevel)
   const approvedDate = getVal('sanctionApprovedDate') || new Date().toISOString().slice(0, 10);
 
   if (approvedAmt <= 0) { toast('Approved amount must be greater than 0.', 'warning'); return; }
   if (term <= 0) { toast('Repayment term (months) must be greater than 0.', 'warning'); return; }
   if (!approvedBy) { toast('Approved By is required.', 'warning'); return; }
+  if (!sanctionLevel) { toast('Sanction Level (approving authority) is required.', 'warning'); document.getElementById('sanctionLevel')?.focus(); return; }
 
   try {
     const ceiling = await LoanStatusGuard.checkSanctionCeiling(sbFetch, productId, approvedAmt);
@@ -237,7 +240,8 @@ async function saveSanction() {
     `Approved Amount: ETB ${fmt(approvedAmt)}\n` +
     `Term: ${term} months\n` +
     `Rate: ${interestRate}%\n` +
-    `Approved By: ${approvedBy}\n\n` +
+    `Approved By: ${approvedBy}\n` +
+    `Sanction Level: ${sanctionLevel}\n\n` +
     `This will set status to SANCTIONED.`
   )) {
     toast('Sanction cancelled.', 'info');
@@ -255,6 +259,7 @@ async function saveSanction() {
     marking_rate: markingRate,
     repayment_account_id: repayAccId,
     approved_by: approvedBy,
+    sanction_level: sanctionLevel,
     approved_date: approvedDate,
     application_status: 'Sanctioned',
     modified_by: approvedBy,
