@@ -2,6 +2,7 @@
    Africa Village Microfinance — Admin Console
    admin-console.js  v1.0
    Tables: branchregistry, lendingproductparametermatrix, chart_of_accounts
+   GL Roles and NBE Settings tabs use the admin_* functions from avmf_admin_settings.sql
 ═══════════════════════════════════════════════════════════ */
 
 'use strict';
@@ -857,3 +858,195 @@ function toggleMaximize() {
     wcMaximizeBtn.title = maximized ? 'Restore Down' : 'Maximize';
   }
 }
+
+
+/* ═══════════════════════════════════════════════════════════
+   GL ROLES + NBE SETTINGS  (needs avmf_admin_settings.sql)
+   The console has no login, so changes are stamped with a staff ID
+   (letters and digits) typed once and kept in this browser. It records
+   who saved a change in admin_settings_audit; it is not authentication.
+   ═══════════════════════════════════════════════════════════ */
+const admEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ADM_STAFF_KEY = 'avmf_staff_id';
+const ADM_STAFF_RE = /^[A-Za-z0-9]{1,50}$/;
+
+function admStaffId() {
+  let id = localStorage.getItem(ADM_STAFF_KEY);
+  while (!id || !ADM_STAFF_RE.test(id)) {
+    const input = window.prompt('Enter your staff ID (letters and digits only, e.g. AVMF0123):');
+    if (input === null) return null;
+    id = input.trim();
+    if (!ADM_STAFF_RE.test(id)) { window.alert('A staff ID may contain only letters and digits.'); id = null; }
+  }
+  localStorage.setItem(ADM_STAFF_KEY, id);
+  return id;
+}
+
+async function admRpc(fn, params = {}, staffId = null) {
+  const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' };
+  if (staffId) headers['x-avmf-operator'] = encodeURIComponent(staffId);
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers, body: JSON.stringify(params) });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((data && (data.message || data.hint)) || `HTTP ${res.status}`);
+  return data;
+}
+
+/* ── GL Roles ─────────────────────────────────────────── */
+let _glRoles = [];
+const ROLE_STATUS = {
+  ok:         '<span style="color:#1a7a3c;">✓ Configured</span>',
+  missing:    '<span style="color:#b45309;font-weight:700;">Not set</span>',
+  wrong_type: '<span style="color:#b3261e;font-weight:700;">⚠ Wrong account type</span>'
+};
+
+async function loadGlRoles() {
+  const tb = document.querySelector('#glRolesTable tbody');
+  const tb2 = document.querySelector('#glOtherRolesTable tbody');
+  try {
+    const [s, coa] = await Promise.all([
+      admRpc('admin_gl_roles_status'),
+      sbFetch('chart_of_accounts?select=gl_account_code,account_name_title,account_type&order=gl_account_code.asc')
+    ]);
+    _glRoles = s.required || [];
+    tb.innerHTML = _glRoles.map(r => `<tr>
+      <td><code>${admEsc(r.account_role)}</code>${r.mandatory ? '' : ' <span class="gray-text">(optional)</span>'}</td>
+      <td>${admEsc(r.label)}</td>
+      <td>${admEsc(r.expected_type)}, normal side ${admEsc(r.expected_side)}</td>
+      <td>${r.configured_code ? `<code>${admEsc(r.configured_code)}</code> ${admEsc(r.account_name)}` : '<span class="gray-text">—</span>'}</td>
+      <td>${ROLE_STATUS[r.status] || admEsc(r.status)}</td>
+      <td><button class="secondary" data-role="${admEsc(r.account_role)}" style="padding:2px 10px;">Configure</button></td></tr>`).join('');
+    tb.querySelectorAll('button[data-role]').forEach(b => b.addEventListener('click', () => admEditRole(b.dataset.role)));
+    const others = s.other_roles || [];
+    tb2.innerHTML = others.length ? others.map(o => `<tr><td><code>${admEsc(o.account_role)}</code></td><td><code>${admEsc(o.gl_account_code)}</code></td>
+      <td>${admEsc(o.account_name)}</td><td>${admEsc(o.account_type)}</td><td>${admEsc(o.description)}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="text-center gray-text italic">No other roles registered.</td></tr>';
+    document.getElementById('dlRoleCodes').innerHTML = (coa || []).map(a => `<option value="${admEsc(a.gl_account_code)}">${admEsc(a.account_name_title)} (${admEsc(a.account_type)})</option>`).join('');
+    document.getElementById('fRoleParent').innerHTML = '<option value="">(none — root)</option>' +
+      (coa || []).map(a => `<option value="${admEsc(a.gl_account_code)}">${admEsc(a.gl_account_code)} — ${admEsc(a.account_name_title)}</option>`).join('');
+  } catch (e) {
+    tb.innerHTML = `<tr><td colspan="6" class="text-center" style="color:#b3261e;">Error: ${admEsc(e.message)} — has avmf_admin_settings.sql been run?</td></tr>`;
+  }
+}
+
+function admEditRole(role) {
+  const r = _glRoles.find(x => x.account_role === role);
+  if (!r) return;
+  document.getElementById('fRoleName').value = r.account_role;
+  document.getElementById('fRoleCode').value = r.configured_code || r.suggested_code;
+  document.getElementById('fRoleNewName').value = r.configured_code ? '' : r.suggested_name;
+  document.getElementById('fRoleParent').value = (!r.configured_code && r.suggested_parent_exists) ? r.suggested_parent : '';
+  if (!r.configured_code && !r.suggested_parent_exists) toast(`Suggested parent group ${r.suggested_parent} does not exist: pick a parent, or leave it as root.`, '', 6000);
+}
+
+document.getElementById('btnRoleSave')?.addEventListener('click', async () => {
+  const role = document.getElementById('fRoleName').value;
+  const code = document.getElementById('fRoleCode').value.trim();
+  if (!role) { toast('Choose a role first (Configure).', 'warning'); return; }
+  if (!code) { toast('GL code is required.', 'warning'); return; }
+  const staff = admStaffId();
+  if (!staff) { toast('A staff ID is required to save changes.', 'warning'); return; }
+  try {
+    const res = await admRpc('admin_gl_role_set', {
+      p_role: role, p_code: code,
+      p_create_name: document.getElementById('fRoleNewName').value.trim() || null,
+      p_create_parent: document.getElementById('fRoleParent').value || null
+    }, staff);
+    toast(res.account_created ? `Account ${res.gl_account_code} created and set as ${role}.` : `${role} now uses account ${res.gl_account_code}.`, 'success');
+    document.getElementById('fRoleName').value = ''; document.getElementById('fRoleNewName').value = '';
+    await loadGlRoles();
+  } catch (e) { toast(e.message, 'error', 7000); }
+});
+
+/* ── NBE Settings ─────────────────────────────────────── */
+let _nbe = { housing: new Set(), eligible: [], products: [], known: [] };
+
+function admRenderEligible() {
+  document.getElementById('nbeEligibleChips').innerHTML = _nbe.eligible.length
+    ? _nbe.eligible.map((t, i) => `<span style="display:inline-block;margin:2px 6px 2px 0;padding:3px 8px;border:1px solid #b6c6dc;border-radius:12px;background:#eef4fb;font-size:12px;">${admEsc(t)}
+        <a href="#" data-rm="${i}" style="margin-left:6px;color:#b3261e;text-decoration:none;" title="Remove">✕</a></span>`).join('')
+    : '<span class="gray-text italic" style="font-size:12px;">None yet. No collateral is deducted before provisioning.</span>';
+  document.querySelectorAll('#nbeEligibleChips a[data-rm]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); _nbe.eligible.splice(Number(a.dataset.rm), 1); admRenderEligible(); admRenderKnown();
+  }));
+}
+function admRenderKnown() {
+  const box = document.getElementById('nbeKnownTypes');
+  const avail = _nbe.known.filter(k => !_nbe.eligible.includes(k.type));
+  box.innerHTML = avail.length
+    ? avail.map(k => `<a href="#" data-add="${admEsc(k.type)}" style="margin-right:10px;">${admEsc(k.type)} (${admEsc(k.count)})</a>`).join('')
+    : '<span class="gray-text">none left</span>';
+  box.querySelectorAll('a[data-add]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); admAddType(a.dataset.add); }));
+}
+function admAddType(t) {
+  t = (t || '').trim();
+  if (!t) return;
+  if (_nbe.eligible.some(x => x.toLowerCase() === t.toLowerCase())) { toast('Already in the list.', 'warning'); return; }
+  _nbe.eligible.push(t); admRenderEligible(); admRenderKnown();
+}
+function admRenderHousing() {
+  const box = document.getElementById('nbeHousingBox');
+  box.innerHTML = _nbe.products.length
+    ? _nbe.products.map(p => `<label style="display:inline-block;margin:2px 14px 2px 0;"><input type="checkbox" data-hp="${admEsc(p.id)}" ${_nbe.housing.has(p.id) ? 'checked' : ''}/> ${admEsc(p.name)} <span class="gray-text">(${admEsc(p.id)})</span></label>`).join('')
+    : '<span class="gray-text italic">No lending products found.</span>';
+  box.querySelectorAll('input[data-hp]').forEach(c => c.addEventListener('change', () => { c.checked ? _nbe.housing.add(c.dataset.hp) : _nbe.housing.delete(c.dataset.hp); }));
+}
+
+async function loadNbeSettings() {
+  const ready = document.querySelector('#nbeReadyTable tbody');
+  try {
+    const [s, rd, au] = await Promise.all([admRpc('admin_nbe_settings_get'), admRpc('admin_nbe_readiness'), admRpc('admin_settings_audit_recent', { p_limit: 25 })]);
+    const i = s.institution || {};
+    document.getElementById('nbeBankId').value = i.bank_id || '';
+    document.getElementById('nbeBankName').value = i.bank_name || '';
+    document.getElementById('nbeLicense').value = i.license_no || '';
+    document.getElementById('nbeCategory').value = i.nbe_category || '';
+    document.getElementById('nbeCapital').value = i.total_capital ?? '';
+    document.getElementById('nbeCapitalAsOf').value = i.total_capital_as_of || '';
+    _nbe = { housing: new Set(s.housing_products || []), eligible: [...(s.eligible_collateral_types || [])], products: s.products || [], known: s.known_collateral_types || [] };
+    admRenderHousing(); admRenderEligible(); admRenderKnown();
+    ready.innerHTML = (rd || []).map(c => `<tr>
+      <td>${c.ok ? '<span style="color:#1a7a3c;">✓</span>' : (c.severity === 'required' ? '<span style="color:#b3261e;font-weight:700;">⚠</span>' : '<span style="color:#b45309;">!</span>')}</td>
+      <td>${admEsc(c.check)}</td><td>${admEsc(c.detail)}</td>
+      <td class="gray-text">${c.severity === 'required' ? 'Required' : 'Recommended'}</td></tr>`).join('');
+    const fmtVal = v => v === null || v === undefined ? '—' : admEsc(typeof v === 'object' ? JSON.stringify(v) : v);
+    document.querySelector('#nbeAuditTable tbody').innerHTML = (au || []).length
+      ? au.map(a => `<tr><td>${admEsc(new Date(a.changed_on).toLocaleString('en-ET'))}</td><td>${admEsc(a.changed_by || '(not recorded)')}</td><td><code>${admEsc(a.setting)}</code></td>
+          <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;">${fmtVal(a.old_value)}</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;">${fmtVal(a.new_value)}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="text-center gray-text italic">No changes recorded yet.</td></tr>';
+  } catch (e) {
+    ready.innerHTML = `<tr><td colspan="4" class="text-center" style="color:#b3261e;">Error: ${admEsc(e.message)} — has avmf_admin_settings.sql been run?</td></tr>`;
+  }
+}
+
+document.getElementById('btnNbeAddType')?.addEventListener('click', () => {
+  const inp = document.getElementById('nbeEligibleInput'); admAddType(inp.value); inp.value = '';
+});
+document.getElementById('nbeEligibleInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btnNbeAddType').click(); } });
+document.getElementById('btnNbeRefresh')?.addEventListener('click', loadNbeSettings);
+
+document.getElementById('btnNbeSave')?.addEventListener('click', async () => {
+  const capRaw = document.getElementById('nbeCapital').value.trim();
+  const inst = {
+    bank_id: document.getElementById('nbeBankId').value.trim(),
+    bank_name: document.getElementById('nbeBankName').value.trim(),
+    license_no: document.getElementById('nbeLicense').value.trim(),
+    nbe_category: document.getElementById('nbeCategory').value.trim(),
+    total_capital: capRaw === '' ? null : capRaw,
+    total_capital_as_of: document.getElementById('nbeCapitalAsOf').value || null
+  };
+  if (!inst.bank_id || !inst.bank_name) { toast('Bank ID and institution name are required.', 'warning'); return; }
+  if (inst.total_capital !== null && !inst.total_capital_as_of) { toast('Enter the date the total capital figure is as of.', 'warning'); return; }
+  const summary = `Save NBE settings?\n\nTotal capital: ${inst.total_capital === null ? 'not set' : 'ETB ' + Number(inst.total_capital).toLocaleString('en-US')}` +
+    `\nHousing products: ${_nbe.housing.size}\nEligible collateral types: ${_nbe.eligible.length}\n\nThese change loan limit warnings and the provisioning report.`;
+  if (!window.confirm(summary)) return;
+  const staff = admStaffId();
+  if (!staff) { toast('A staff ID is required to save changes.', 'warning'); return; }
+  try {
+    await admRpc('admin_nbe_settings_save', { p_institution: inst, p_housing: [..._nbe.housing], p_eligible: _nbe.eligible }, staff);
+    toast('NBE settings saved.', 'success');
+    await loadNbeSettings();
+  } catch (e) { toast(e.message, 'error', 7000); }
+});
+
+document.querySelector('.adm-tab[data-tab="glroles"]')?.addEventListener('click', loadGlRoles);
+document.querySelector('.adm-tab[data-tab="nbe"]')?.addEventListener('click', loadNbeSettings);

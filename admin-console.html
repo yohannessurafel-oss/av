@@ -95,7 +95,7 @@
       <div class="module-view active">
         <div class="context-badge-bar">
           <span class="badge-icon">⚙️</span>
-          Admin Console — Branches, Lending Products &amp; Chart of Accounts
+          Admin Console — Branches, Products, Chart of Accounts, GL Roles &amp; NBE Settings
         </div>
 
         <div class="adm-tab-bar">
@@ -105,6 +105,8 @@
           <div class="adm-tab" data-tab="health">🩺 System Health</div>
           <div class="adm-tab" data-tab="auditlog">📜 Audit Log</div>
           <div class="adm-tab" data-tab="crosswalk">🔀 GL Crosswalk</div>
+           <div class="adm-tab" data-tab="glroles">🧾 GL Roles</div>
+           <div class="adm-tab" data-tab="nbe">🏛 NBE Settings</div>
           <div class="adm-tab" data-tab="testrunner">🧪 Test Runner</div>
         </div>
 
@@ -310,6 +312,85 @@
             <div class="adm-actions">
               <button id="btnCrosswalkSave">💾 Save</button>
             </div>
+          </div>
+        </div>
+
+        <!-- ── GL Roles (write-off / provisioning accounts) ─────────────── -->
+        <div class="adm-panel" id="panel-glroles">
+          <div class="adm-note">
+            Tells the system which GL account plays each role in loan-loss provisioning, write-off and recovery.
+            Choose an existing account, or type a new code and a name to create it. The account type and normal side are checked:
+            a provision must be an ASSET account with a credit normal side, an expense a debit EXPENSE, and so on.
+            Loan and interest receivable accounts are not set here: they come from each Lending Product.
+          </div>
+          <div class="table-scroll">
+            <table class="ledger-grid adm-grid" id="glRolesTable">
+              <thead><tr><th>Role</th><th>Purpose</th><th>Must be</th><th>Configured account</th><th>Status</th><th></th></tr></thead>
+              <tbody><tr><td colspan="6" class="text-center gray-text italic">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="adm-form-bar">
+            <div class="adm-field"><label>Role</label><input type="text" id="fRoleName" readonly style="min-width:200px;"/></div>
+            <div class="adm-field"><label>GL Code</label><input type="text" id="fRoleCode" list="dlRoleCodes"/><datalist id="dlRoleCodes"></datalist></div>
+            <div class="adm-field"><label>Account name (only when creating)</label><input type="text" id="fRoleNewName" style="min-width:260px;"/></div>
+            <div class="adm-field"><label>Parent (only when creating)</label><select id="fRoleParent" style="min-width:220px;"><option value="">(none — root)</option></select></div>
+            <div class="adm-actions"><button id="btnRoleSave">💾 Save role</button></div>
+          </div>
+          <div class="card-header-banner" style="margin-top:10px;">Other system roles (read-only)</div>
+          <div class="table-scroll">
+            <table class="ledger-grid adm-grid" id="glOtherRolesTable">
+              <thead><tr><th>Role</th><th>Account</th><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+              <tbody><tr><td colspan="5" class="text-center gray-text italic">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── NBE / CTMS Settings ───────────────────────────────────────── -->
+        <div class="adm-panel" id="panel-nbe">
+          <div class="adm-note">
+            Settings behind the National Bank of Ethiopia limits and provisioning (Directive MFI/28/2016) and the CTMS export.
+            Changes are recorded below with the staff ID of whoever saved them.
+            <button class="secondary" id="btnNbeRefresh" style="margin-left:10px;padding:2px 10px;height:22px;font-size:11px;">↻ Refresh</button>
+          </div>
+
+          <div class="card-header-banner">Readiness checklist</div>
+          <div class="table-scroll">
+            <table class="ledger-grid adm-grid" id="nbeReadyTable">
+              <thead><tr><th style="width:28px;"></th><th>Check</th><th>Detail</th><th>Level</th></tr></thead>
+              <tbody><tr><td colspan="4" class="text-center gray-text italic">Loading…</td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="card-header-banner" style="margin-top:10px;">Institution</div>
+          <div class="adm-form-bar">
+            <div class="adm-field"><label>Bank ID (CTMS)</label><input type="text" id="nbeBankId" maxlength="20"/></div>
+            <div class="adm-field"><label>Institution name</label><input type="text" id="nbeBankName" style="min-width:260px;"/></div>
+            <div class="adm-field"><label>Licence no.</label><input type="text" id="nbeLicense"/></div>
+            <div class="adm-field"><label>NBE category</label><input type="text" id="nbeCategory" list="dlNbeCategory"/><datalist id="dlNbeCategory"><option value="Large"></option><option value="Medium"></option><option value="Small"></option></datalist></div>
+            <div class="adm-field"><label>Total capital (ETB)</label><input type="number" id="nbeCapital" min="0" step="0.01" style="min-width:170px;"/></div>
+            <div class="adm-field"><label>Capital as of</label><input type="date" id="nbeCapitalAsOf"/></div>
+          </div>
+          <div class="adm-note">Total capital (art. 3.6) is paid-up capital + donated capital + retained earnings + any other free reserves. Single borrower: at most 1% of it; group: at most 4%.</div>
+
+          <div class="card-header-banner" style="margin-top:10px;">Housing loan products (maximum term 15 years, others 5 years)</div>
+          <div id="nbeHousingBox" style="padding:6px 2px;font-size:12px;"></div>
+
+          <div class="card-header-banner" style="margin-top:10px;">Eligible collateral types (art. 8.2.4: cash deposit balances and Federal Government securities only)</div>
+          <div class="adm-form-bar">
+            <div class="adm-field"><label>Collateral type, exactly as recorded</label><input type="text" id="nbeEligibleInput" style="min-width:300px;"/></div>
+            <div class="adm-actions"><button class="secondary" id="btnNbeAddType">➕ Add</button></div>
+          </div>
+          <div id="nbeEligibleChips" style="padding:4px 2px;"></div>
+          <div class="adm-note">Types found in your collateral records (click to add): <span id="nbeKnownTypes">…</span></div>
+
+          <div class="adm-form-bar"><div class="adm-actions"><button id="btnNbeSave">💾 Save NBE settings</button></div></div>
+
+          <div class="card-header-banner" style="margin-top:10px;">Recent changes</div>
+          <div class="table-scroll">
+            <table class="ledger-grid adm-grid" id="nbeAuditTable">
+              <thead><tr><th>When</th><th>By</th><th>Setting</th><th>Was</th><th>Now</th></tr></thead>
+              <tbody><tr><td colspan="5" class="text-center gray-text italic">Loading…</td></tr></tbody>
+            </table>
           </div>
         </div>
 

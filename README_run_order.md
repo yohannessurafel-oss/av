@@ -12,9 +12,12 @@ Every file can be run again safely.
 | 5 | avmf_nbe_limit_check.sql | Article 6 limit check used by the loan application screens |
 | 6 | avmf_loan_process.sql | Payment-mode mapping and transaction codes for disbursement, repayment and settlement |
 | 7 | ctms-export/avmf_ctms_export.sql | Format-check view used by the export script |
+| 8 | avmf_admin_settings.sql | Admin Console: GL Roles tab, NBE Settings tab, readiness checklist, change history |
 
 Then copy the files in cbs-wiring/ into the `av` repository (same file names), and add the new pages:
 repayment-verification.html, verify-ledger.js, nbe-aging-provisioning.html, nbe-aging-provisioning.js.
+admin-console.html and admin-console.js replace the existing files (two new tabs: GL Roles and NBE Settings).
 
-Fill in after running: ctms_institution.total_capital, nbe_housing_products, nbe_eligible_collateral_types.
+Fill in after running, in Admin Console > NBE Settings: total capital, housing products, eligible collateral types.
+The write-off and provisioning accounts are set in Admin Console > GL Roles (see writeoff_gl_accounts.md).
 Export for CTMS: ctms-export/export_ctms.py (run on a trusted machine, not in the browser).
