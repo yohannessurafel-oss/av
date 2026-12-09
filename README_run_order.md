@@ -1,7 +1,8 @@
 # AVMF CBS: CTMS and NBE changes, run order
 
 Run the SQL files in the Supabase SQL Editor, in this order. Try them on a Supabase branch or a copy first.
-Every file can be run again safely.
+Every file can be run again safely, in any order after the first install: an older file never overwrites a newer function.
+If you ran an earlier version of files 2, 3 or 6, run them again: they now fix a permission problem (see below).
 
 | # | File | What it does |
 |---|------|--------------|
@@ -13,6 +14,7 @@ Every file can be run again safely.
 | 6 | avmf_loan_process.sql | Payment-mode mapping and transaction codes for disbursement, repayment and settlement |
 | 7 | ctms-export/avmf_ctms_export.sql | Format-check view used by the export script |
 | 8 | avmf_admin_settings.sql | Admin Console: GL Roles tab, NBE Settings tab, readiness checklist, change history |
+| 9 | avmf_staff_registry.sql | Staff table (the source of staff IDs), Admin Console Staff tab, optional enforcement |
 
 Then copy the files in cbs-wiring/ into the `av` repository (same file names), and add the new pages:
 repayment-verification.html, verify-ledger.js, nbe-aging-provisioning.html, nbe-aging-provisioning.js.
@@ -21,3 +23,9 @@ admin-console.html and admin-console.js replace the existing files (two new tabs
 Fill in after running, in Admin Console > NBE Settings: total capital, housing products, eligible collateral types.
 The write-off and provisioning accounts are set in Admin Console > GL Roles (see writeoff_gl_accounts.md).
 Export for CTMS: ctms-export/export_ctms.py (run on a trusted machine, not in the browser).
+
+## Notes on the latest versions
+- Files 2, 3 and 6 now run their trigger functions with the owner's rights. Without that, a posting made with the public key
+  could fail with "permission denied for function ctms_request_header".
+- Staff IDs: until the CBS has sign-in, people still type their ID. After file 9 and registering staff in Admin Console > Staff,
+  switch enforcement on to refuse IDs that are not registered and active.
