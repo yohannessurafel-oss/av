@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>AVMF CBS — Sign in</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#eef2f7; font:14px/1.5 "Segoe UI", Arial, sans-serif; color:#1f2937; }
+  .card { width:100%; max-width:380px; background:#fff; border-radius:10px; box-shadow:0 4px 18px rgba(20,40,80,.15); padding:28px 28px 22px; }
+  h1 { margin:0 0 2px; font-size:20px; color:#1b5199; }
+  .sub { margin:0 0 18px; color:#64748b; font-size:12px; }
+  label { display:block; font-weight:600; font-size:12px; margin:12px 0 4px; }
+  input[type=email], input[type=password] { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; }
+  input:focus { outline:2px solid #93b4e0; border-color:#1b5199; }
+  button.primary { width:100%; margin-top:18px; padding:11px; background:#1b5199; color:#fff; border:0; border-radius:6px; font-weight:700; font-size:15px; cursor:pointer; }
+  button.primary:disabled { opacity:.6; cursor:default; }
+  .msg { margin-top:12px; padding:8px 10px; border-radius:6px; font-size:12px; display:none; }
+  .msg.err { display:block; background:#fde8e8; color:#9b1c1c; border:1px solid #f5b5b5; }
+  .msg.info { display:block; background:#e8f0fb; color:#1b4a8a; border:1px solid #b6c6dc; }
+  .msg.ok { display:block; background:#e8f8ee; color:#166534; border:1px solid #9fd8b0; }
+  .links { margin-top:14px; text-align:center; font-size:12px; }
+  a { color:#1b5199; }
+  .hide { display:none; }
+  .foot { margin-top:16px; text-align:center; font-size:11px; color:#94a3b8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Africa Village Microfinance</h1>
+  <p class="sub">Core Banking System — staff sign-in</p>
+  <div id="msg" class="msg" role="alert"></div>
+
+  <form id="signInForm" autocomplete="on">
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" autocomplete="username" required autofocus/>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required/>
+    <button class="primary" id="btnSignIn" type="submit">Sign in</button>
+    <div class="links"><a href="#" id="linkForgot">Forgot your password?</a></div>
+  </form>
+
+  <form id="forgotForm" class="hide" autocomplete="on">
+    <p style="font-size:12px;color:#475569;margin:0 0 4px;">Enter your work email. If it belongs to a staff login, a link to set a new password is sent to it.</p>
+    <label for="forgotEmail">Email</label>
+    <input type="email" id="forgotEmail" autocomplete="username" required/>
+    <button class="primary" id="btnForgot" type="submit">Send reset link</button>
+    <div class="links"><a href="#" id="linkBack1">Back to sign in</a></div>
+  </form>
+
+  <form id="resetForm" class="hide" autocomplete="off">
+    <p style="font-size:12px;color:#475569;margin:0 0 4px;">Choose a new password (at least 10 characters).</p>
+    <label for="newPassword">New password</label>
+    <input type="password" id="newPassword" autocomplete="new-password" minlength="10" required/>
+    <label for="newPassword2">Repeat new password</label>
+    <input type="password" id="newPassword2" autocomplete="new-password" minlength="10" required/>
+    <button class="primary" id="btnReset" type="submit">Save new password</button>
+  </form>
+
+  <div class="foot">Your activity is recorded under your staff ID. Sign out when you leave your desk.</div>
+</div>
+<script src="login-cbs.js"></script>
+</body>
+</html>
