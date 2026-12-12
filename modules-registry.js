@@ -145,5 +145,12 @@ const MODULES = [
   path: 'loan-status-guard-test.html',
   desc: 'Diagnostic tool: test transition rules and run live guard checks against Supabase',
   status: 'live'
-}
+},
+{
+    num: '18', name: 'Admin Console',
+    icon: '⚙️', cat: 'admin',
+    path: 'admin-console.html',
+    desc: 'Configure branches, lending products, and chart of accounts',
+    status: 'live'
+  },
 ];

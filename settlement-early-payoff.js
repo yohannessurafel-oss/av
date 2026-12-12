@@ -19,7 +19,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 /* ── Cash/Bank Account dropdown — same pattern as disbursement.js /
    loan-repayment-collection.js ── */
 async function loadBankAccounts() {
-  const sel = document.getElementById('fBankAccount');
+  const sel = document.getElementById('payoffBankAccount');
   if (!sel) return;
   try {
     const accounts = await sbFetch(
@@ -62,35 +62,10 @@ async function sbFetch(path, opts = {}) {
 }
 
 /* ── RPC helper ─────────────────────────────────────────── */
-/* ── Staff ID + CTMS headers ──────────────────────────────────────────────
-   The CBS has no login, so the staff ID is typed once and kept in this browser. CTMS requires Maker_Id to be
-   letters and digits only (1-50). The ID and the payment mode travel to the database as request headers and are
-   stored on the ledger row by the trg_ctms_loan_ledger_defaults trigger (avmf_cbs_wiring.sql / avmf_loan_process.sql).
-   It records who posted; it is not authentication. Returns null if the person cancels the prompt. */
-const STAFF_ID_STORAGE_KEY = 'avmf_staff_id';
-const STAFF_ID_PATTERN = /^[A-Za-z0-9]{1,50}$/;
-function getStaffId(forcePrompt = false) {
-  let id = forcePrompt ? null : localStorage.getItem(STAFF_ID_STORAGE_KEY);
-  while (!id || !STAFF_ID_PATTERN.test(id)) {
-    const input = window.prompt('Enter your staff ID (letters and digits only, e.g. AVMF0123):');
-    if (input === null) return null;
-    id = input.trim();
-    if (!STAFF_ID_PATTERN.test(id)) { window.alert('A staff ID may contain only letters and digits.'); id = null; }
-  }
-  localStorage.setItem(STAFF_ID_STORAGE_KEY, id);
-  return id;
-}
-function ctmsHeaders(staffId, modeText) {
-  const h = { 'x-avmf-operator': encodeURIComponent(staffId) };
-  if (modeText) h['x-avmf-txn-mode'] = encodeURIComponent(String(modeText));
-  return h;
-}
-
-async function sbRpc(fnName, params, extraHeaders = {}) {
+async function sbRpc(fnName, params) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
     method: 'POST',
     headers: {
-      ...extraHeaders,
       'apikey': SUPABASE_ANON_KEY,
       'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
       'Content-Type': 'application/json'
@@ -310,7 +285,7 @@ async function processSettlement() {
     const settlementDate = document.getElementById('payoffSettlementDate')?.value;
     const settledBy = document.getElementById('payoffSettledBy')?.value?.trim();
     const paymentMode = document.getElementById('payoffPaymentMode')?.value;
-    const glCashAccountCode = document.getElementById('fBankAccount')?.value || null;
+    const glCashAccountCode = document.getElementById('payoffBankAccount')?.value || null;
 
     if (!settlementDate) { toast('Enter a Settlement Date.', 'warning'); return; }
     if (!settledBy) { toast('Enter Settled By (officer ID).', 'warning'); return; }
@@ -328,8 +303,6 @@ async function processSettlement() {
     const refBatch = `SETTLE-${_loadedAppId}-${stamp}-${rand}`;
 
     /* ── Call atomic RPC ── */
-    const staffId = getStaffId();
-    if (!staffId) { toast('A staff ID is required to post a settlement.', 'warning'); return; }
     const result = await sbRpc('post_loan_settlement', {
       p_application_id: _loadedAppId,
       p_settlement_date: settlementDate,
@@ -343,7 +316,7 @@ async function processSettlement() {
       p_payment_mode: paymentMode,
       p_settled_by: settledBy,
       p_gl_cash_account_code: glCashAccountCode
-    }, ctmsHeaders(staffId, paymentMode));
+    });
 
     if (!result || result.success !== true) {
       throw new Error(result?.error || 'Settlement RPC returned failure');

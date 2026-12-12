@@ -330,7 +330,7 @@ document.getElementById('btnGlobalAdd')?.addEventListener('click', () => {
   document.getElementById('tellerTillId').value = '';
   document.getElementById('tellerCashierName').value = '';
   document.getElementById('tellerTillStatus').value = '';
-  document.getElementById('tellerTillDescription').value = '';
+  { const d = document.getElementById('tellerTillDescription'); if (d) d.value = ''; };
   document.getElementById('transactionsTbody').innerHTML = '<tr><td colspan="7" class="text-center gray-text italic">Load a till to view transactions.</td></tr>';
   _currentTill = null;
   clearDenomFields();
