@@ -18,7 +18,8 @@ Nothing changes for users yet: sign-in is not required until Phase 4.
 Admin Console > Staff:
 - Add each person (staff ID such as AVMF0001, name, branch, role).
 - Choose their login under "Login user".
-- Give at least one person the role **Admin** and link their login. Only an Admin can change settings once sign-in is required.
+- Make at least one person a **system administrator** (the "Make admin" button on their row; or, before the screen is available, `update public.staff_registry set is_admin = true where staff_code = 'AVMF0001';`) and link their login. Only an administrator can change settings once sign-in is required.
+- Give each person their job role from the role catalogue. Administrators change a role later with **Change role**; it is recorded with the date and reason.
 
 ## Phase 3: Put the sign-in on the pages
 1. Copy into the repository root: `auth-guard.js`, `login-cbs.html`, `login-cbs.js`, `add_auth_guard.py`, and the updated files from `cbs-wiring/`.
@@ -30,7 +31,7 @@ Admin Console > Staff:
 ## Phase 4: Require sign-in
 Sign in as the Admin, open Admin Console > Staff and press **Require sign-in**.
 From then on the database refuses postings, verifications and admin changes unless an active, linked staff member is signed in,
-and admin changes also need the Admin role. It will not switch on if no Admin login is linked, so you cannot lock yourself out.
+and admin changes also need the system-administrator permission. It will not switch on if no Admin login is linked, so you cannot lock yourself out.
 
 ## Phase 5: Close the public-key door (strongly recommended)
 Until this phase, someone holding the public key could still talk to the database directly and skip the login page.
@@ -43,7 +44,7 @@ Undo files: `avmf_lockdown_undo.sql` and `avmf_staff_only_rls_undo.sql`.
 
 ## Checklist before you rely on it
 - [ ] An Admin, a loan officer and a cashier can each sign in and open their screens.
-- [ ] A cashier gets "needs the Admin role" when trying to change a setting.
+- [ ] A non-administrator gets "needs a system administrator" when trying to change a setting.
 - [ ] Posting a repayment shows the cashier's own staff ID on the entry, even if another ID is typed.
 - [ ] A cashier cannot verify their own repayment.
 - [ ] A deactivated staff member is sent back to the sign-in page within five minutes.
@@ -58,7 +59,7 @@ Undo files: `avmf_lockdown_undo.sql` and `avmf_staff_only_rls_undo.sql`.
 
 ## What this does not do
 - **No second factor.** Passwords only. Supabase supports authenticator-app MFA; it can be added later.
-- **Staff are not separated by role** except for admin settings. Any active staff member can open any screen and edit any table the screens use,
+- **Staff are not separated by job role** except for admin settings (the roles are recorded, but do not yet limit which screens a person can use). Any active staff member can open any screen and edit any table the screens use,
   including the chart of accounts and lending products. Role-based permissions are the natural next step.
 - **The session is kept in the browser**, as with most web apps. Keep third-party scripts off the CBS pages.
 - The old `login.html` and `login22.html` are no longer used by the CBS.

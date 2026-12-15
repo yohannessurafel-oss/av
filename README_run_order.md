@@ -16,6 +16,7 @@ If you ran an earlier version of files 2, 3 or 6, run them again: they now fix a
 | 8 | avmf_admin_settings.sql | Admin Console: GL Roles tab, NBE Settings tab, readiness checklist, change history |
 | 9 | avmf_staff_registry.sql | Staff table (the source of staff IDs), Admin Console Staff tab, optional enforcement |
 | 10 | avmf_signin.sql | Sign-in: identity taken from the verified login, admin-only changes, "Require sign-in" switch |
+| 11 | avmf_staff_roles.sql | Role catalogue (001, 002, ...), Change role with history, system-administrator flag |
 
 Then copy the files in cbs-wiring/ into the `av` repository (same file names), and add the new pages:
 repayment-verification.html, verify-ledger.js, nbe-aging-provisioning.html, nbe-aging-provisioning.js.
@@ -35,3 +36,9 @@ Export for CTMS: ctms-export/export_ctms.py (run on a trusted machine, not in th
 - New files: `cbs-signin/` (auth-guard.js, login-cbs.html, login-cbs.js, add_auth_guard.py).
 - Optional protection, run last and only after sign-in works: `security/` (audit, lockdown, staff-only rule, and their undo files).
 - Pages in `cbs-wiring/` already include the guard. For all other pages run `python add_auth_guard.py` in the repository root.
+
+## Roles and administrators (file 11)
+- A person's **job role** comes from the catalogue (the ten roles on your Change Role screen are loaded; add the rest in Admin Console > Staff > Roles).
+- **System administrator** is a separate yes/no flag, not a role. Only administrators can change settings, staff, roles and GL accounts.
+- First administrator, if the Admin Console cannot be used yet (SQL Editor): `update public.staff_registry set is_admin = true where staff_code = 'AVMF0001';`
+- Files 9, 10 and 11 were updated together: if you ran earlier versions of 9 and 10, run 9, 10 and then 11 again. Anyone who had the role text "Admin" keeps administrator permission.

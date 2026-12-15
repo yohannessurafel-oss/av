@@ -1050,3 +1050,235 @@ document.getElementById('btnNbeSave')?.addEventListener('click', async () => {
 
 document.querySelector('.adm-tab[data-tab="glroles"]')?.addEventListener('click', loadGlRoles);
 document.querySelector('.adm-tab[data-tab="nbe"]')?.addEventListener('click', loadNbeSettings);
+
+
+/* ═══════════════════════════════════════════════════════════
+   STAFF REGISTRY  (needs avmf_staff_registry.sql)
+   ═══════════════════════════════════════════════════════════ */
+let _staff = { list: [], enforce: false, active: 0, unlinked: [] };
+
+async function loadStaff() {
+  const tb = document.querySelector('#staffTable tbody');
+  try {
+    const [s, un, br, roles] = await Promise.all([
+      admRpc('admin_staff_list'),
+      admRpc('admin_staff_unlinked_logins').catch(() => admRpc('admin_staff_unlinked_profiles')),   // logins by email; falls back to profiles
+      sbFetch('branchregistry?select=branch_id,branch_name&order=branch_id.asc'),
+      admRpc('admin_roles_list').catch(() => null)          // null = roles file not installed yet
+    ]);
+    _staff = { list: s.staff || [], enforce: !!s.enforce, active: Number(s.active_count || 0), unlinked: un || [], roles: roles || [], rolesInstalled: roles !== null,
+               requireSignin: !!s.require_signin, adminLogins: Number(s.admin_login_count || 0) };
+    const cur = document.getElementById('staffBranch').value;
+    document.getElementById('staffBranch').innerHTML = '<option value="">(none)</option>' +
+      (br || []).map(b => `<option value="${admEsc(b.branch_id)}">${admEsc(b.branch_id)} — ${admEsc(b.branch_name)}</option>`).join('');
+    document.getElementById('staffBranch').value = cur;
+    admFillLoginSelect(null);
+    tb.innerHTML = _staff.list.length ? _staff.list.map(p => `<tr style="${p.is_active ? '' : 'opacity:.55;'}">
+        <td><code>${admEsc(p.staff_code)}</code></td><td>${admEsc(p.full_name)}</td><td>${admEsc(p.branch_id || '')}</td>
+        <td>${admEsc(p.role || '')}${p.role_code ? ` <span class="gray-text">(${admEsc(p.role_code)})</span>` : ''}${p.role_since ? `<div class="gray-text" style="font-size:11px;">since ${admEsc(p.role_since)}</div>` : ''}</td>
+        <td>${p.is_admin ? '<strong style="color:#1b5199;">✓ Admin</strong>' : '<span class="gray-text">—</span>'}</td>
+        <td>${p.auth_user_id ? admEsc(p.login_email || '✓') : '<span class="gray-text">—</span>'}</td>
+        <td>${p.is_active ? '<span style="color:#1a7a3c;">Active</span>' : '<span class="gray-text">Inactive</span>'}</td>
+        <td style="white-space:nowrap;"><button class="secondary" data-edit="${admEsc(p.staff_code)}" style="padding:2px 8px;">Edit</button>
+          ${_staff.rolesInstalled ? `<button class="secondary" data-role="${admEsc(p.staff_code)}" style="padding:2px 8px;">Change role</button>
+          <button class="secondary" data-admin="${admEsc(p.staff_code)}" style="padding:2px 8px;">${p.is_admin ? 'Remove admin' : 'Make admin'}</button>` : ''}</td></tr>`).join('')
+      : '<tr><td colspan="8" class="text-center gray-text italic">No staff registered yet.</td></tr>';
+    tb.querySelectorAll('button[data-edit]').forEach(b => b.addEventListener('click', () => admEditStaff(b.dataset.edit)));
+    tb.querySelectorAll('button[data-role]').forEach(b => b.addEventListener('click', () => admOpenRoleModal(b.dataset.role)));
+    tb.querySelectorAll('button[data-admin]').forEach(b => b.addEventListener('click', () => admToggleAdmin(b.dataset.admin)));
+    admRenderRoles();
+    document.getElementById('staffEnforceText').innerHTML = _staff.enforce
+      ? `<strong style="color:#1a7a3c;">Enforcement is ON.</strong> Only the ${_staff.active} active staff IDs below are accepted on postings and verifications.`
+      : `<strong style="color:#b45309;">Enforcement is OFF.</strong> Any ID in the right format is accepted. ${_staff.active} active staff registered (at least 2 needed to switch it on).`;
+    document.getElementById('btnStaffEnforce').textContent = _staff.enforce ? 'Switch enforcement off' : 'Switch enforcement on';
+    document.getElementById('staffSigninText').innerHTML = _staff.requireSignin
+      ? '<strong style="color:#1a7a3c;">Sign-in is REQUIRED.</strong> Postings, verifications and admin changes are refused unless a linked, active staff member is signed in. Admin changes also need a system administrator.'
+      : `<strong style="color:#b45309;">Sign-in is not required yet.</strong> People who are signed in are always recorded under their own ID; people who are not can still post with a typed ID. ${_staff.adminLogins} administrator login(s) linked.`;
+    document.getElementById('btnSigninRequire').textContent = _staff.requireSignin ? 'Stop requiring sign-in' : 'Require sign-in';
+  } catch (e) {
+    tb.innerHTML = `<tr><td colspan="8" class="text-center" style="color:#b3261e;">Error: ${admEsc(e.message)} — has avmf_staff_registry.sql been run?</td></tr>`;
+  }
+}
+
+function admFillLoginSelect(selectedId, selectedLabel) {
+  const opts = ['<option value="">(none)</option>'];
+  if (selectedId) opts.push(`<option value="${admEsc(selectedId)}">${admEsc(selectedLabel || selectedId)} (linked)</option>`);
+  _staff.unlinked.forEach(p => opts.push(`<option value="${admEsc(p.id)}" data-name="${admEsc(p.full_name || '')}">${admEsc(p.email || p.full_name || p.id)}${p.full_name && p.email ? ' — ' + admEsc(p.full_name) : ''}</option>`));
+  const sel = document.getElementById('staffLogin');
+  sel.innerHTML = opts.join('');
+  sel.value = selectedId || '';
+}
+
+function admEditStaff(code) {
+  const p = _staff.list.find(x => x.staff_code === code);
+  if (!p) return;
+  document.getElementById('staffCode').value = p.staff_code;
+  document.getElementById('staffCode').readOnly = true;
+  document.getElementById('staffName').value = p.full_name || '';
+  document.getElementById('staffBranch').value = p.branch_id || '';
+  document.getElementById('staffRole').value = p.role_code || '';
+  document.getElementById('staffRole').disabled = true;       // an existing person's role is changed with "Change role"
+  document.getElementById('staffRole').title = 'Use Change role on the staff row';
+  document.getElementById('staffActive').checked = !!p.is_active;
+  admFillLoginSelect(p.auth_user_id, p.full_name);
+}
+function admClearStaff() {
+  ['staffCode', 'staffName', 'staffRole'].forEach(i => { document.getElementById(i).value = ''; });
+  document.getElementById('staffCode').readOnly = false;
+  document.getElementById('staffRole').disabled = false; document.getElementById('staffRole').title = '';
+  document.getElementById('staffBranch').value = '';
+  document.getElementById('staffActive').checked = true;
+  admFillLoginSelect(null);
+}
+
+document.getElementById('staffLogin')?.addEventListener('change', e => {
+  const o = e.target.selectedOptions[0];
+  if (o && o.dataset.name !== undefined && !document.getElementById('staffName').value) document.getElementById('staffName').value = o.dataset.name;
+});
+document.getElementById('staffSuggest')?.addEventListener('click', e => {
+  e.preventDefault();
+  const nums = _staff.list.map(p => /^AVMF(\d+)$/i.exec(p.staff_code)).filter(Boolean).map(m => parseInt(m[1], 10));
+  document.getElementById('staffCode').value = 'AVMF' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(4, '0');
+});
+document.getElementById('btnStaffClear')?.addEventListener('click', admClearStaff);
+
+document.getElementById('btnStaffSave')?.addEventListener('click', async () => {
+  const code = document.getElementById('staffCode').value.trim();
+  const name = document.getElementById('staffName').value.trim();
+  if (!/^[A-Za-z0-9]{1,50}$/.test(code)) { toast('Staff ID may contain only letters and digits.', 'warning'); return; }
+  if (!name) { toast('Full name is required.', 'warning'); return; }
+  const me = admStaffId();
+  if (!me) { toast('A staff ID is required to save changes.', 'warning'); return; }
+  try {
+    const r = await admRpc('admin_staff_save', {
+      p_staff_code: code, p_full_name: name, p_branch_id: document.getElementById('staffBranch').value || null,
+      p_role: document.getElementById('staffRole').value.trim() || null, p_is_active: document.getElementById('staffActive').checked,
+      p_auth_user_id: document.getElementById('staffLogin').value || null
+    }, me);
+    toast(r.created ? `Staff member ${code} added.` : `Staff member ${code} updated.`, 'success');
+    admClearStaff(); await loadStaff();
+  } catch (e) { toast(e.message, 'error', 7000); }
+});
+
+document.getElementById('btnStaffEnforce')?.addEventListener('click', async () => {
+  const turnOn = !_staff.enforce;
+  const msg = turnOn
+    ? `Switch enforcement ON?\n\nFrom now on only the ${_staff.active} active staff IDs listed here are accepted when posting or verifying.\nAnyone using another ID will be refused until it is registered.`
+    : 'Switch enforcement OFF?\n\nAny ID in the right format will be accepted again.';
+  if (!window.confirm(msg)) return;
+  const me = admStaffId();
+  if (!me) { toast('A staff ID is required to save changes.', 'warning'); return; }
+  try { await admRpc('admin_staff_set_enforcement', { p_on: turnOn }, me); toast(turnOn ? 'Enforcement is on.' : 'Enforcement is off.', 'success'); await loadStaff(); }
+  catch (e) { toast(e.message, 'error', 7000); }
+});
+document.querySelector('.adm-tab[data-tab="staff"]')?.addEventListener('click', loadStaff);
+
+
+document.getElementById('btnSigninRequire')?.addEventListener('click', async () => {
+  const turnOn = !_staff.requireSignin;
+  const msg = turnOn
+    ? 'Require sign-in?\n\nFrom now on, postings, verifications and admin changes are refused unless a staff member is signed in.\nMake sure everyone who posts has a login linked to their staff record first. You must be signed in as an Admin.'
+    : 'Stop requiring sign-in?\n\nPeople who are not signed in will again be able to post with a typed staff ID.';
+  if (!window.confirm(msg)) return;
+  try { await admRpc('admin_signin_set_required', { p_on: turnOn }); toast(turnOn ? 'Sign-in is now required.' : 'Sign-in is no longer required.', 'success'); await loadStaff(); }
+  catch (e) { toast(e.message.replace(/^[A-Z_]+:\s*/, ''), 'error', 8000); }
+});
+
+
+/* ═══════════════════════════════════════════════════════════
+   ROLES: catalogue, Change role window, administrator flag
+   (needs avmf_staff_roles.sql)
+   ═══════════════════════════════════════════════════════════ */
+const admErr = e => String((e && e.message) || e).replace(/^[A-Z_]+:\s*/, '');
+
+function admRenderRoles() {
+  const rb = document.querySelector('#rolesTable tbody');
+  const sel = document.getElementById('staffRole');
+  if (!_staff.rolesInstalled) {
+    rb.innerHTML = '<tr><td colspan="5" class="text-center gray-text italic">Roles are not installed yet (avmf_staff_roles.sql).</td></tr>';
+    sel.innerHTML = '<option value="">(none)</option>'; return;
+  }
+  const keep = sel.value;
+  sel.innerHTML = '<option value="">(none)</option>' + _staff.roles.filter(r => r.is_active)
+    .map(r => `<option value="${admEsc(r.role_code)}">${admEsc(r.role_name)}  (${admEsc(r.role_code)})</option>`).join('');
+  sel.value = keep;
+  rb.innerHTML = _staff.roles.length ? _staff.roles.map(r => `<tr style="${r.is_active ? '' : 'opacity:.55;'}">
+      <td><code>${admEsc(r.role_code)}</code></td><td>${admEsc(r.role_name)}</td><td>${admEsc(r.staff_count)}</td>
+      <td>${r.is_active ? '<span style="color:#1a7a3c;">Active</span>' : '<span class="gray-text">Inactive</span>'}</td>
+      <td><button class="secondary" data-redit="${admEsc(r.role_code)}" style="padding:2px 8px;">Edit</button></td></tr>`).join('')
+    : '<tr><td colspan="5" class="text-center gray-text italic">No roles yet.</td></tr>';
+  rb.querySelectorAll('button[data-redit]').forEach(b => b.addEventListener('click', () => {
+    const r = _staff.roles.find(x => x.role_code === b.dataset.redit); if (!r) return;
+    document.getElementById('roleCode').value = r.role_code; document.getElementById('roleCode').readOnly = true;
+    document.getElementById('roleName').value = r.role_name; document.getElementById('roleActive').checked = !!r.is_active;
+  }));
+}
+function admClearRoleForm() {
+  document.getElementById('roleCode').value = ''; document.getElementById('roleCode').readOnly = false;
+  document.getElementById('roleName').value = ''; document.getElementById('roleActive').checked = true;
+}
+document.getElementById('btnRoleClear')?.addEventListener('click', admClearRoleForm);
+document.getElementById('btnRoleSave2')?.addEventListener('click', async () => {
+  const code = document.getElementById('roleCode').value.trim(), name = document.getElementById('roleName').value.trim();
+  if (!/^[0-9A-Za-z]{1,10}$/.test(code)) { toast('Role code must be 1-10 letters or digits.', 'warning'); return; }
+  if (!name) { toast('Role name is required.', 'warning'); return; }
+  const me = admStaffId(); if (!me) { toast('A staff ID is required to save changes.', 'warning'); return; }
+  try {
+    const r = await admRpc('admin_role_save', { p_role_code: code, p_role_name: name, p_is_active: document.getElementById('roleActive').checked }, me);
+    toast(r.created ? `Role ${code} added.` : `Role ${code} updated.`, 'success'); admClearRoleForm(); await loadStaff();
+  } catch (e) { toast(admErr(e), 'error', 7000); }
+});
+
+let _roleModalStaff = null;
+function admCloseRoleModal() { document.getElementById('roleModal').style.display = 'none'; _roleModalStaff = null; }
+document.getElementById('roleModalClose')?.addEventListener('click', e => { e.preventDefault(); admCloseRoleModal(); });
+document.getElementById('rmCancel')?.addEventListener('click', admCloseRoleModal);
+
+async function admOpenRoleModal(code) {
+  const p = _staff.list.find(x => x.staff_code === code); if (!p) return;
+  _roleModalStaff = code;
+  document.getElementById('rmName').textContent = (p.full_name || '').toUpperCase();
+  document.getElementById('rmCode').textContent = '@' + p.staff_code;
+  document.getElementById('rmBadges').innerHTML =
+    `<span style="background:#1b5199;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:2px;">${p.is_active ? 'ACTIVE' : 'INACTIVE'}</span>` +
+    (p.is_admin ? ' <span style="background:#b45309;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:2px;">ADMIN</span>' : '');
+  document.getElementById('rmWorksOn').innerHTML = `${admEsc(p.branch_id || '—')}<div class="gray-text" style="font-size:11px;">starting from ${admEsc(p.branch_since || '—')}</div>`;
+  document.getElementById('rmWorksAs').innerHTML = `${admEsc(p.role || '—')}${p.role_code ? ` <span class="gray-text">(${admEsc(p.role_code)})</span>` : ''}<div class="gray-text" style="font-size:11px;">starting from ${admEsc(p.role_since || '—')}</div>`;
+  document.getElementById('rmLogin').textContent = p.login_email || (p.auth_user_id ? 'linked' : 'not linked');
+  document.getElementById('rmSelect').innerHTML = '<option value="">Select</option>' + _staff.roles.filter(r => r.is_active && r.role_code !== p.role_code)
+    .map(r => `<option value="${admEsc(r.role_code)}">${admEsc(r.role_name)}  —  ${admEsc(r.role_code)}</option>`).join('');
+  document.getElementById('rmReason').value = '';
+  document.getElementById('rmHistory').textContent = 'Loading…';
+  document.getElementById('roleModal').style.display = 'flex';
+  try {
+    const h = await admRpc('admin_staff_role_history', { p_staff_code: code, p_limit: 5 });
+    document.getElementById('rmHistory').innerHTML = (h || []).length
+      ? h.map(x => `<div>${admEsc(new Date(x.changed_on).toLocaleDateString('en-ET'))}: ${admEsc(x.old_role_name || '—')} → <strong>${admEsc(x.new_role_name)}</strong>` +
+          ` <span class="gray-text">by ${admEsc(x.changed_by || '?')}${x.reason ? ' — ' + admEsc(x.reason) : ''}</span></div>`).join('')
+      : '<span class="gray-text">No earlier changes recorded.</span>';
+  } catch (e) { document.getElementById('rmHistory').textContent = ''; }
+}
+
+document.getElementById('rmUpdate')?.addEventListener('click', async () => {
+  const code = _roleModalStaff, p = _staff.list.find(x => x.staff_code === code);
+  const newCode = document.getElementById('rmSelect').value;
+  if (!p) return;
+  if (!newCode) { toast('Select the new role first.', 'warning'); return; }
+  const nr = _staff.roles.find(r => r.role_code === newCode);
+  if (!window.confirm(`Change the role of ${p.full_name} (${p.staff_code})\nfrom ${p.role || '—'}\nto ${nr ? nr.role_name : newCode}?`)) return;
+  const me = admStaffId(); if (!me) { toast('A staff ID is required to save changes.', 'warning'); return; }
+  try {
+    await admRpc('admin_staff_change_role', { p_staff_code: code, p_role_code: newCode, p_reason: document.getElementById('rmReason').value.trim() || null }, me);
+    toast(`Role changed to ${nr ? nr.role_name : newCode}.`, 'success'); admCloseRoleModal(); await loadStaff();
+  } catch (e) { toast(admErr(e), 'error', 8000); }
+});
+
+async function admToggleAdmin(code) {
+  const p = _staff.list.find(x => x.staff_code === code); if (!p) return;
+  const make = !p.is_admin;
+  if (!window.confirm(make ? `Make ${p.full_name} a system administrator?\n\nAdministrators can change settings, staff, roles and GL accounts.`
+                           : `Remove administrator permission from ${p.full_name}?`)) return;
+  const me = admStaffId(); if (!me) { toast('A staff ID is required to save changes.', 'warning'); return; }
+  try { await admRpc('admin_staff_set_admin', { p_staff_code: code, p_is_admin: make }, me); toast(make ? 'Administrator permission granted.' : 'Administrator permission removed.', 'success'); await loadStaff(); }
+  catch (e) { toast(admErr(e), 'error', 8000); }
+}

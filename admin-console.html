@@ -107,6 +107,7 @@
           <div class="adm-tab" data-tab="crosswalk">🔀 GL Crosswalk</div>
            <div class="adm-tab" data-tab="glroles">🧾 GL Roles</div>
            <div class="adm-tab" data-tab="nbe">🏛 NBE Settings</div>
+           <div class="adm-tab" data-tab="staff">👥 Staff</div>
           <div class="adm-tab" data-tab="testrunner">🧪 Test Runner</div>
         </div>
 
@@ -394,6 +395,89 @@
           </div>
         </div>
 
+        <!-- ── Staff registry ────────────────────────────────────────────── -->
+        <div class="adm-panel" id="panel-staff">
+          <div class="adm-note">
+            The staff members whose ID may appear as the person who posted or verified a transaction (CTMS Maker ID and Checker ID).
+            An ID is letters and digits only, e.g. AVMF0123. People still type their ID on each screen until the CBS has sign-in;
+            with enforcement on, an ID that is not listed here (or is inactive) is refused when posting.
+          </div>
+          <div class="adm-form-bar" style="align-items:center;">
+            <div id="staffEnforceText" style="font-size:12px;min-width:360px;">…</div>
+            <div class="adm-actions"><button class="secondary" id="btnStaffEnforce">Switch enforcement on</button></div>
+          </div>
+          <div class="adm-form-bar" style="align-items:center;">
+            <div id="staffSigninText" style="font-size:12px;min-width:360px;">…</div>
+            <div class="adm-actions"><button class="secondary" id="btnSigninRequire">Require sign-in</button></div>
+          </div>
+          <div class="adm-note">
+            Sign-in: create each person's login in Supabase (Authentication &gt; Users &gt; Add user), then choose it under "Login user" below.
+            Once a login is linked, the database records that person as the one acting, whatever is typed on the screen.
+            Link at least one staff member with the role <strong>Admin</strong> before requiring sign-in.
+          </div>
+          <div class="table-scroll">
+            <table class="ledger-grid adm-grid" id="staffTable">
+              <thead><tr><th>Staff ID</th><th>Name</th><th>Branch</th><th>Role</th><th>Admin</th><th>Login (email)</th><th>Status</th><th></th></tr></thead>
+              <tbody><tr><td colspan="7" class="text-center gray-text italic">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="adm-form-bar">
+            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:11px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/></div>
+            <div class="adm-field"><label>Full name</label><input type="text" id="staffName" style="min-width:240px;"/></div>
+            <div class="adm-field"><label>Branch</label><select id="staffBranch" style="min-width:180px;"><option value="">(none)</option></select></div>
+            <div class="adm-field"><label>Role (for a new staff member)</label><select id="staffRole" style="min-width:300px;"><option value="">(none)</option></select></div>
+            <div class="adm-field"><label>Login user (from Supabase)</label><select id="staffLogin" style="min-width:220px;"><option value="">(none)</option></select></div>
+            <div class="adm-field"><label><input type="checkbox" id="staffActive" checked/> Active</label></div>
+            <div class="adm-actions"><button id="btnStaffSave">💾 Save staff member</button><button class="secondary" id="btnStaffClear">Clear</button></div>
+          </div>
+          <div class="card-header-banner" style="margin-top:10px;">Roles (job roles you can give to staff)</div>
+          <div class="table-scroll">
+            <table class="ledger-grid adm-grid" id="rolesTable">
+              <thead><tr><th style="width:80px;">Code</th><th>Role</th><th style="width:90px;">Active staff</th><th style="width:90px;">Status</th><th style="width:70px;"></th></tr></thead>
+              <tbody><tr><td colspan="5" class="text-center gray-text italic">Loading…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="adm-form-bar">
+            <div class="adm-field"><label>Role code</label><input type="text" id="roleCode" maxlength="10" style="width:100px;"/></div>
+            <div class="adm-field"><label>Role name</label><input type="text" id="roleName" style="min-width:340px;text-transform:uppercase;"/></div>
+            <div class="adm-field"><label><input type="checkbox" id="roleActive" checked/> Active</label></div>
+            <div class="adm-actions"><button id="btnRoleSave2">💾 Save role</button><button class="secondary" id="btnRoleClear">Clear</button></div>
+          </div>
+          <div class="adm-note">Changing a person's role: press <strong>Change role</strong> on their row. Only a system administrator can do it, it is recorded with the date and reason,
+            and nobody can change their own role or administrator permission.</div>
+
+          <!-- Change role window -->
+          <div id="roleModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;align-items:center;justify-content:center;">
+            <div style="background:#fff;width:540px;max-width:94vw;max-height:92vh;overflow:auto;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.35);">
+              <div style="padding:12px 16px;border-bottom:1px solid #e5e7eb;text-align:center;font-weight:700;letter-spacing:.6px;position:relative;">CHANGE ROLE
+                <a href="#" id="roleModalClose" style="position:absolute;right:14px;top:9px;text-decoration:none;color:#64748b;font-weight:400;">✕</a></div>
+              <div style="padding:14px 16px;font-size:13px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #e5e7eb;padding-bottom:8px;">
+                  <div><div id="rmName" style="font-weight:700;font-size:15px;"></div><div id="rmCode" style="color:#64748b;"></div></div>
+                  <div id="rmBadges"></div>
+                </div>
+                <table style="width:100%;border-collapse:collapse;margin-top:6px;">
+                  <tr><td style="padding:6px 0;color:#64748b;width:110px;">Works on</td><td id="rmWorksOn" style="padding:6px 0;"></td></tr>
+                  <tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #eef2f7;">Works as</td><td id="rmWorksAs" style="padding:6px 0;border-top:1px solid #eef2f7;"></td></tr>
+                  <tr><td style="padding:6px 0;color:#64748b;border-top:1px solid #eef2f7;">Login</td><td id="rmLogin" style="padding:6px 0;border-top:1px solid #eef2f7;"></td></tr>
+                </table>
+                <div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:10px;">
+                  <div style="font-weight:700;">Change role</div>
+                  <div style="color:#475569;font-size:12px;margin:2px 0 8px;">Do you really want to change the role of this user? If so, select the new role below and then click the update button.</div>
+                  <label style="display:block;font-weight:700;font-size:11px;letter-spacing:.5px;margin-bottom:4px;">SELECT NEW ROLE</label>
+                  <select id="rmSelect" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:4px;"></select>
+                  <label style="display:block;font-weight:700;font-size:11px;letter-spacing:.5px;margin:10px 0 4px;">REASON (OPTIONAL)</label>
+                  <input type="text" id="rmReason" maxlength="200" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:4px;"/>
+                </div>
+                <div style="margin-top:12px;"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">Earlier changes</div><div id="rmHistory" style="font-size:12px;color:#475569;"></div></div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+                  <button class="secondary" id="rmCancel">Cancel</button><button id="rmUpdate">Update</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- ── Test Runner ───────────────────────────────── -->
         <div class="adm-panel" id="panel-testrunner">
           <div class="adm-note">
@@ -470,6 +554,7 @@
   <span class="dock-label">AVMF — Admin Console</span>
 </div>
 
+<script src="auth-guard.js"></script>
 <script src="admin-console.js"></script>
 </body>
 </html>
