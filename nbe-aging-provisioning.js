@@ -58,7 +58,7 @@ function renderReport(rep) {
       <td class="text-right ${ex !== null && ex !== undefined && Number(ex) < 0 ? 'neg' : ''}">${num(ex)}${ex !== null && ex !== undefined && Number(ex) < 0 ? ' (shortfall)' : ''}</td></tr>`;
   }).join('');
   const m = rep.meta || {};
-  document.getElementById('repSub').textContent = `Period ending: ${rep.quarter_end}   ·   Report due to NBE by: ${rep.report_due}   ·   Generated: ${m.generated_at ? new Date(m.generated_at).toLocaleString('en-ET') : '—'}`;
+  document.getElementById('repSub').textContent = `Period ending: ${rep.quarter_end}   ·   Report due to NBE by: ${rep.report_due}   ·   Days past due as at: ${m.dpd_as_of || '—'}   ·   Generated: ${m.generated_at ? new Date(m.generated_at).toLocaleString('en-ET') : '—'}`;
   document.getElementById('ftWo').textContent    = num(m.written_off_this_quarter) || '—';
   document.getElementById('ftWoTd').textContent  = num(m.written_off_to_date) || '—';
   document.getElementById('ftRec').textContent   = num(m.recovered_this_period) || '—';

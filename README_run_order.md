@@ -17,6 +17,7 @@ If you ran an earlier version of files 2, 3 or 6, run them again: they now fix a
 | 9 | avmf_staff_registry.sql | Staff table (the source of staff IDs), Admin Console Staff tab, optional enforcement |
 | 10 | avmf_signin.sql | Sign-in: identity taken from the verified login, admin-only changes, "Require sign-in" switch |
 | 11 | avmf_staff_roles.sql | Role catalogue (001, 002, ...), Change role with history, system-administrator flag |
+| 12 | avmf_delinquency_stamp.sql | Makes your Delinquency refresh record when it ran (needed by the NBE quarter report). Undo file included |
 
 Then copy the files in cbs-wiring/ into the `av` repository (same file names), and add the new pages:
 repayment-verification.html, verify-ledger.js, nbe-aging-provisioning.html, nbe-aging-provisioning.js.
@@ -42,3 +43,13 @@ Export for CTMS: ctms-export/export_ctms.py (run on a trusted machine, not in th
 - **System administrator** is a separate yes/no flag, not a role. Only administrators can change settings, staff, roles and GL accounts.
 - First administrator, if the Admin Console cannot be used yet (SQL Editor): `update public.staff_registry set is_admin = true where staff_code = 'AVMF0001';`
 - Files 9, 10 and 11 were updated together: if you ran earlier versions of 9 and 10, run 9, 10 and then 11 again. Anyone who had the role text "Admin" keeps administrator permission.
+
+## Checked against your live database (function definitions and schema you sent)
+Your database already had most of these files, but **five functions were older versions** without the sign-in protection
+(`ctms_loan_ledger_defaults`, `verify_loan_ledger_entries`, `admin_gl_role_set`, `admin_nbe_settings_save`, `admin_log_setting`).
+Until they are updated, "Require sign-in" would not protect postings, verification or those two settings screens.
+- **Run again, in this order:** file 2 (`cbs-wiring/avmf_cbs_wiring.sql`), 3 (`avmf_nbe_mfi_28_2016.sql`), 4 (`avmf_nbe_report_api.sql`), 6 (`avmf_loan_process.sql`), 8 (`avmf_admin_settings.sql`), 10 (`avmf_signin.sql`), then the new file 12.
+- The switch now **refuses to turn on** until every protected function is up to date, and says which one is missing.
+- Check any time: `select jsonb_pretty(public.admin_signin_selfcheck());`
+- Optional, after sign-in works: `security/avmf_gate_core_rpcs.sql` puts the same protection on your own core functions
+  (create loan, change loan status, open account, day-count refresh, trial balance). Undo file included.

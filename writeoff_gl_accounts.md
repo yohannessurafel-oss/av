@@ -29,8 +29,11 @@ where gl_account_code in ('11309001','52101001','41201001','21409001');   -- mus
 select account_role, gl_account_code from system_gl_account_registry order by 1;   -- roles already registered
 ```
 
-## Step 2: create the accounts (parent groups first if they do not exist), then register their roles
-The Admin Console has no screen for system roles, so register them with SQL after the accounts exist:
+## Step 2: create the accounts and register their roles
+**Easiest: Admin Console > GL Roles** (needs `avmf_admin_settings.sql`). Press Configure on each role: the suggested code and name are filled in,
+the screen creates the account if it does not exist and checks its type and normal side. Create the parent groups first (Chart of Accounts tab) if you want them.
+
+SQL alternative, after the accounts exist:
 ```sql
 insert into system_gl_account_registry (account_role, gl_account_code, account_description, is_mandatory) values
  ('LOAN_LOSS_PROVISION','11309001','Allowance for loan losses (contra asset)', true),
@@ -54,5 +57,12 @@ register those instead; nothing else needs to change.
 | Release of excess provision | Loan Loss Provision | Provision Expense |
 
 The Loan Loss Provision balance is a credit inside the assets section. That is normal for a contra account.
-Interest in Suspense is only needed if you accrue interest on loans that are more than 90 days past due
-(NBE MFI/28/2016 art. 10: such interest is income only when collected in cash). If interest is recognised when collected, skip it.
+**Interest in Suspense is needed.** Your disbursement function books the whole term's interest as income on the day of disbursement
+(Dr Interest Receivable / Cr Interest Income). NBE MFI/28/2016 art. 10 says interest on a non-performing loan (over 90 days past due) is income only when collected in cash,
+so when a loan becomes non-performing the interest not yet collected has to be taken out of income (Dr Interest Income / Cr Interest in Suspense) and released as it is collected.
+The write-off and NPL screens I build next will do this; create the account now.
+
+**Check the code numbers against your chart first.** Your own functions use codes such as `CASH`, `11100`, `13100` and `41100`
+(`41100` is your deposit-liability account, so a class-4 code may mean liabilities in your chart, not income). Run
+`select gl_account_code, account_name_title, account_type from chart_of_accounts order by 1;` and choose codes that fit the pattern you actually use.
+The suggested codes are only suggestions; the roles, not the numbers, are what the system reads.
