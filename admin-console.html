@@ -18,7 +18,7 @@
   .adm-panel { display: none; }
   .adm-panel.active { display: block; }
   .table-scroll { max-height: 340px; overflow-y: auto; margin-bottom: 14px; }
-  .adm-grid th, .adm-grid td { font-size: 11.5px; }
+  .adm-grid th, .adm-grid td { font-size: 13px; }
   .adm-grid tr.selected { background: #eef4fb; }
   .adm-form-bar {
     display: flex; align-items: flex-end; gap: 10px; padding: 10px 12px;
@@ -26,7 +26,7 @@
     border-radius: 4px; flex-wrap: wrap;
   }
   .adm-field { display: flex; flex-direction: column; gap: 3px; }
-  .adm-field label { font-size: 10.5px; font-weight: 600; color: var(--label, #555); }
+  .adm-field label { font-size: 12.5px; font-weight: 600; color: var(--label, #555); }
   .adm-field input, .adm-field select {
     font-size: 12px; padding: 4px 7px; border: 1px solid var(--border, #c8cdd5);
     border-radius: 3px; height: 28px; min-width: 140px;
@@ -38,14 +38,11 @@
   }
   .adm-actions button.secondary { background: #fff; color: var(--navy-600, #2560a0); }
   .adm-actions button.danger { background: #fdecea; color: #b3261e; border-color: #f5b7b1; }
-  .adm-note { font-size: 10.5px; color: var(--text-muted, #667788); margin: 4px 0 10px; }
+  .adm-note { font-size: 12.5px; color: var(--text-muted, #667788); margin: 4px 0 10px; }
 </style>
 </head>
 <body>
 
-<div class="desktop-backdrop">
-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
-</div>
 
 <div class="window-container">
   <div class="title-bar">
@@ -234,7 +231,7 @@
         <div class="adm-panel" id="panel-health">
           <div class="adm-note">
             Checks run live against the database each time this tab loads.
-            <button class="secondary" id="btnRefreshHealth" style="margin-left:10px;padding:2px 10px;height:22px;font-size:11px;">↻ Refresh</button>
+            <button class="secondary" id="btnRefreshHealth" style="margin-left:10px;padding:2px 10px;height:22px;font-size:12.5px;">↻ Refresh</button>
           </div>
 
           <div class="card-header-banner">Trial Balance</div>
@@ -351,7 +348,7 @@
           <div class="adm-note">
             Settings behind the National Bank of Ethiopia limits and provisioning (Directive MFI/28/2016) and the CTMS export.
             Changes are recorded below with the staff ID of whoever saved them.
-            <button class="secondary" id="btnNbeRefresh" style="margin-left:10px;padding:2px 10px;height:22px;font-size:11px;">↻ Refresh</button>
+            <button class="secondary" id="btnNbeRefresh" style="margin-left:10px;padding:2px 10px;height:22px;font-size:12.5px;">↻ Refresh</button>
           </div>
 
           <div class="card-header-banner">Readiness checklist</div>
@@ -422,7 +419,7 @@
             </table>
           </div>
           <div class="adm-form-bar">
-            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:11px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/></div>
+            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:12.5px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/></div>
             <div class="adm-field"><label>Full name</label><input type="text" id="staffName" style="min-width:240px;"/></div>
             <div class="adm-field"><label>Branch</label><select id="staffBranch" style="min-width:180px;"><option value="">(none)</option></select></div>
             <div class="adm-field"><label>Role (for a new staff member)</label><select id="staffRole" style="min-width:300px;"><option value="">(none)</option></select></div>
@@ -464,9 +461,9 @@
                 <div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:10px;">
                   <div style="font-weight:700;">Change role</div>
                   <div style="color:#475569;font-size:12px;margin:2px 0 8px;">Do you really want to change the role of this user? If so, select the new role below and then click the update button.</div>
-                  <label style="display:block;font-weight:700;font-size:11px;letter-spacing:.5px;margin-bottom:4px;">SELECT NEW ROLE</label>
+                  <label style="display:block;font-weight:700;font-size:12.5px;letter-spacing:.5px;margin-bottom:4px;">SELECT NEW ROLE</label>
                   <select id="rmSelect" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:4px;"></select>
-                  <label style="display:block;font-weight:700;font-size:11px;letter-spacing:.5px;margin:10px 0 4px;">REASON (OPTIONAL)</label>
+                  <label style="display:block;font-weight:700;font-size:12.5px;letter-spacing:.5px;margin:10px 0 4px;">REASON (OPTIONAL)</label>
                   <input type="text" id="rmReason" maxlength="200" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:4px;"/>
                 </div>
                 <div style="margin-top:12px;"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">Earlier changes</div><div id="rmHistory" style="font-size:12px;color:#475569;"></div></div>
@@ -556,5 +553,6 @@
 
 <script src="auth-guard.js"></script>
 <script src="admin-console.js"></script>
+<script src="cbs-shell.js"></script>
 </body>
 </html>

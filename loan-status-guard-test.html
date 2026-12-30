@@ -26,14 +26,14 @@
   }
   .diag-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; align-items: flex-end; }
   .diag-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
-  .diag-field label { font-size: 11px; font-weight: 600; color: #556; }
+  .diag-field label { font-size: 12.5px; font-weight: 600; color: #556; }
   .diag-field select, .diag-field input {
     font-size: 13px;
     padding: 5px 8px;
     border: 1px solid var(--border, #c8cdd5);
     border-radius: 4px;
   }
-  .diag-hint { font-size: 11px; color: #889; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .diag-hint { font-size: 12.5px; color: #889; font-weight: 400; text-transform: none; letter-spacing: 0; }
   .diag-result {
     margin-top: 10px;
     padding: 10px 14px;
@@ -47,7 +47,7 @@
   .diag-result .badge {
     display: inline-block;
     font-weight: 700;
-    font-size: 11px;
+    font-size: 12.5px;
     text-transform: uppercase;
     padding: 2px 8px;
     border-radius: 10px;
@@ -55,7 +55,7 @@
   }
   .diag-result.allowed .badge { background: #2e7d32; color: #fff; }
   .diag-result.blocked .badge { background: #b71c1c; color: #fff; }
-  .diag-matrix { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .diag-matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
   .diag-matrix th, .diag-matrix td { border: 1px solid var(--border, #d0d4da); padding: 6px 8px; text-align: left; }
   .diag-matrix th { background: var(--bg-alt, #f4f6f9); font-weight: 700; color: var(--accent, #0d3460); }
   .diag-matrix td.mods { color: #445; }
@@ -64,14 +64,14 @@
     display: inline-block;
     padding: 2px 10px;
     border-radius: 10px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     margin-left: 8px;
     vertical-align: middle;
   }
   .guard-status.loaded  { background: #e8f5e9; color: #2e7d32; }
   .guard-status.missing { background: #ffebee; color: #b71c1c; }
-  code { background: #eef1f6; padding: 1px 5px; border-radius: 3px; font-size: 11.5px; }
+  code { background: #eef1f6; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
   .diag-btn {
     font-size: 12px; font-weight: 600; padding: 0 16px; height: 30px;
     border-radius: 4px; border: 1px solid var(--accent, #0d3460);
@@ -82,10 +82,6 @@
 </head>
 <body>
 
-<!-- Live dashboard shown behind this window as the desktop backdrop -->
-<div class="desktop-backdrop">
-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
-</div>
 
 <div class="window-container">
 
@@ -147,7 +143,7 @@
         </div>
 
         <div class="diag-panel" style="margin-top:10px;">
-          <p style="font-size:11px;color:#667;margin:0;">
+          <p style="font-size:12.5px;color:#667;margin:0;">
             Diagnostic page for <code>loan-status-guard.js</code>. Use it to verify transition rules and run
             live checks against Supabase before wiring changes into a real module. Doesn't write to
             <code>loanmasterrecords</code> — only reads.
@@ -448,5 +444,6 @@ function toggleMaximize() {
   }
 }
 </script>
+<script src="cbs-shell.js"></script>
 </body>
 </html>

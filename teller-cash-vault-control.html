@@ -8,10 +8,6 @@
 </head>
 <body>
 
-<!-- Live dashboard shown behind this window as the desktop backdrop -->
-<div class="desktop-backdrop">
-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
-</div>
 
 <div class="window-container">
 
@@ -150,7 +146,7 @@
               <div class="form-row"><label>Created By</label><input type="text" id="txCreatedBy" class="width-full"/></div>
             </div>
             <div class="sub-column">
-              <div class="card-header-banner" style="font-size:11px;">Denomination Breakdown (ETB)</div>
+              <div class="card-header-banner" style="font-size:12.5px;">Denomination Breakdown (ETB)</div>
               <div class="form-row"><label class="shifted-label">× 1,000</label><input type="number" id="denom1000" class="text-right width-full" value="0" min="0"/></div>
               <div class="form-row"><label class="shifted-label">× 500</label><input type="number" id="denom500"  class="text-right width-full" value="0" min="0"/></div>
               <div class="form-row"><label class="shifted-label">× 200</label><input type="number" id="denom200"  class="text-right width-full" value="0" min="0"/></div>
@@ -203,5 +199,6 @@
 </div>
 
 <script src="teller-cash-vault-control.js"></script>
+<script src="cbs-shell.js"></script>
 </body>
 </html>

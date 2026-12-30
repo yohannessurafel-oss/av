@@ -91,6 +91,20 @@ const MODULES = [
   status: 'live'
 },
 {
+  num: '10c', name: 'Repayment Verification',
+  icon: '🧾', cat: 'credit',
+  path: 'repayment-verification.html',
+  desc: 'Checker review and verification of posted repayments',
+  status: 'live'
+},
+{
+  num: '17a', name: 'Aging and Provisioning',
+  icon: '📊', cat: 'reports',
+  path: 'nbe-aging-provisioning.html',
+  desc: 'Loan classification by days past due and required provisions',
+  status: 'live'
+},
+{
   num: '11', name: 'Loan Ledger Report',
   icon: '📊', cat: 'reports',
   path: 'ledger-report.html',

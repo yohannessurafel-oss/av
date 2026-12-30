@@ -23,9 +23,9 @@
   .kpi-card.par90  { border-left: 4px solid #e74c3c; }
   .kpi-card.npl    { border-left: 4px solid #922b21; }
   .kpi-card.clear  { border-left: 4px solid #27ae60; }
-  .kpi-title { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #777; font-weight: 700; }
+  .kpi-title { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #777; font-weight: 700; }
   .kpi-value { font-size: 18px; font-weight: 700; color: var(--accent, #0d3460); font-family: monospace; margin-top: 4px; }
-  .kpi-sub   { font-size: 10px; color: #aaa; margin-top: 2px; }
+  .kpi-sub   { font-size: 12px; color: #aaa; margin-top: 2px; }
 
   /* ── Filter bar ──────────────────────────────────────── */
   .del-filter-bar {
@@ -37,7 +37,7 @@
     margin-bottom: 10px;
     flex-wrap: wrap;
   }
-  .del-filter-bar label { font-size: 11px; font-weight: 600; color: #555; white-space: nowrap; }
+  .del-filter-bar label { font-size: 12.5px; font-weight: 600; color: #555; white-space: nowrap; }
   .del-filter-bar input,
   .del-filter-bar select {
     font-size: 12px; padding: 3px 7px;
@@ -48,7 +48,7 @@
 
   /* ── PAR badges ──────────────────────────────────────── */
   .par-badge {
-    display: inline-block; font-size: 10px; font-weight: 700;
+    display: inline-block; font-size: 12px; font-weight: 700;
     padding: 1px 7px; border-radius: 10px; text-transform: uppercase;
   }
   .par-badge.PAR-0  { background:#e8f5e9; color:#2e7d32; }
@@ -59,7 +59,7 @@
 
   /* ── Collection status badges ────────────────────────── */
   .col-badge {
-    display: inline-block; font-size: 10px; font-weight: 600;
+    display: inline-block; font-size: 12px; font-weight: 600;
     padding: 1px 6px; border-radius: 3px; text-transform: uppercase;
     background: #e8eef8; color: #1b5199;
   }
@@ -79,7 +79,7 @@
     display: flex; justify-content: space-between; align-items: center;
   }
   .detail-panel .form-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .detail-panel label { font-size: 11px; font-weight: 600; color: #555; width: 130px; min-width: 130px; }
+  .detail-panel label { font-size: 12.5px; font-weight: 600; color: #555; width: 130px; min-width: 130px; }
   .detail-panel input,
   .detail-panel select,
   .detail-panel textarea {
@@ -101,10 +101,6 @@
 </head>
 <body>
 
-<!-- Live dashboard shown behind this window as the desktop backdrop -->
-<div class="desktop-backdrop">
-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
-</div>
 
 <div class="window-container">
 
@@ -302,5 +298,6 @@
 </div>
 
 <script src="delinquency-dashboard.js"></script>
+<script src="cbs-shell.js"></script>
 </body>
 </html>

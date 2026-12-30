@@ -1,0 +1,2103 @@
+diff --git a/account-maintenance.html b/account-maintenance.html
+index d5e4b7a..6df8d3c 100644
+--- a/account-maintenance.html
++++ b/account-maintenance.html
+@@ -9,10 +9,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+   
+@@ -306,5 +302,6 @@
+ 
+ <script src="config.js"></script>
+ <script src="account-maintenance.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/admin-console.html b/admin-console.html
+index 9e18e39..4e709a3 100644
+--- a/admin-console.html
++++ b/admin-console.html
+@@ -18,7 +18,7 @@
+   .adm-panel { display: none; }
+   .adm-panel.active { display: block; }
+   .table-scroll { max-height: 340px; overflow-y: auto; margin-bottom: 14px; }
+-  .adm-grid th, .adm-grid td { font-size: 11.5px; }
++  .adm-grid th, .adm-grid td { font-size: 13px; }
+   .adm-grid tr.selected { background: #eef4fb; }
+   .adm-form-bar {
+     display: flex; align-items: flex-end; gap: 10px; padding: 10px 12px;
+@@ -26,7 +26,7 @@
+     border-radius: 4px; flex-wrap: wrap;
+   }
+   .adm-field { display: flex; flex-direction: column; gap: 3px; }
+-  .adm-field label { font-size: 10.5px; font-weight: 600; color: var(--label, #555); }
++  .adm-field label { font-size: 12.5px; font-weight: 600; color: var(--label, #555); }
+   .adm-field input, .adm-field select {
+     font-size: 12px; padding: 4px 7px; border: 1px solid var(--border, #c8cdd5);
+     border-radius: 3px; height: 28px; min-width: 140px;
+@@ -38,14 +38,11 @@
+   }
+   .adm-actions button.secondary { background: #fff; color: var(--navy-600, #2560a0); }
+   .adm-actions button.danger { background: #fdecea; color: #b3261e; border-color: #f5b7b1; }
+-  .adm-note { font-size: 10.5px; color: var(--text-muted, #667788); margin: 4px 0 10px; }
++  .adm-note { font-size: 12.5px; color: var(--text-muted, #667788); margin: 4px 0 10px; }
+ </style>
+ </head>
+ <body>
+ 
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+   <div class="title-bar">
+@@ -234,7 +231,7 @@
+         <div class="adm-panel" id="panel-health">
+           <div class="adm-note">
+             Checks run live against the database each time this tab loads.
+-            <button class="secondary" id="btnRefreshHealth" style="margin-left:10px;padding:2px 10px;height:22px;font-size:11px;">↻ Refresh</button>
++            <button class="secondary" id="btnRefreshHealth" style="margin-left:10px;padding:2px 10px;height:22px;font-size:12.5px;">↻ Refresh</button>
+           </div>
+ 
+           <div class="card-header-banner">Trial Balance</div>
+@@ -351,7 +348,7 @@
+           <div class="adm-note">
+             Settings behind the National Bank of Ethiopia limits and provisioning (Directive MFI/28/2016) and the CTMS export.
+             Changes are recorded below with the staff ID of whoever saved them.
+-            <button class="secondary" id="btnNbeRefresh" style="margin-left:10px;padding:2px 10px;height:22px;font-size:11px;">↻ Refresh</button>
++            <button class="secondary" id="btnNbeRefresh" style="margin-left:10px;padding:2px 10px;height:22px;font-size:12.5px;">↻ Refresh</button>
+           </div>
+ 
+           <div class="card-header-banner">Readiness checklist</div>
+@@ -422,7 +419,7 @@
+             </table>
+           </div>
+           <div class="adm-form-bar">
+-            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:11px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/></div>
++            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:12.5px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/></div>
+             <div class="adm-field"><label>Full name</label><input type="text" id="staffName" style="min-width:240px;"/></div>
+             <div class="adm-field"><label>Branch</label><select id="staffBranch" style="min-width:180px;"><option value="">(none)</option></select></div>
+             <div class="adm-field"><label>Role (for a new staff member)</label><select id="staffRole" style="min-width:300px;"><option value="">(none)</option></select></div>
+@@ -464,9 +461,9 @@
+                 <div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:10px;">
+                   <div style="font-weight:700;">Change role</div>
+                   <div style="color:#475569;font-size:12px;margin:2px 0 8px;">Do you really want to change the role of this user? If so, select the new role below and then click the update button.</div>
+-                  <label style="display:block;font-weight:700;font-size:11px;letter-spacing:.5px;margin-bottom:4px;">SELECT NEW ROLE</label>
++                  <label style="display:block;font-weight:700;font-size:12.5px;letter-spacing:.5px;margin-bottom:4px;">SELECT NEW ROLE</label>
+                   <select id="rmSelect" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:4px;"></select>
+-                  <label style="display:block;font-weight:700;font-size:11px;letter-spacing:.5px;margin:10px 0 4px;">REASON (OPTIONAL)</label>
++                  <label style="display:block;font-weight:700;font-size:12.5px;letter-spacing:.5px;margin:10px 0 4px;">REASON (OPTIONAL)</label>
+                   <input type="text" id="rmReason" maxlength="200" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:4px;"/>
+                 </div>
+                 <div style="margin-top:12px;"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">Earlier changes</div><div id="rmHistory" style="font-size:12px;color:#475569;"></div></div>
+@@ -556,5 +553,6 @@
+ 
+ <script src="auth-guard.js"></script>
+ <script src="admin-console.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/cbs-shell.js b/cbs-shell.js
+new file mode 100644
+index 0000000..3c918e7
+--- /dev/null
++++ b/cbs-shell.js
+@@ -0,0 +1,89 @@
++/* cbs-shell.js — shared application shell: one navigation menu on every screen.
++   The menu is built from modules-registry.js, so a new module only needs adding there. */
++(function () {
++  'use strict';
++  var GROUPS = [['client','Clients'],['credit','Lending'],['risk','Risk & Collateral'],['teller','Teller & Cash'],
++                ['financials','Accounting'],['reports','Reports'],['admin','Administration'],['dev','System Tools']];
++  var HOME = 'indexll.html';
++
++  function el(tag, attrs, text) {
++    var e = document.createElement(tag);
++    for (var k in attrs) e.setAttribute(k, attrs[k]);
++    if (text != null) e.textContent = text;
++    return e;
++  }
++
++  // Text-only buttons: drop the decorative emoji some screens put in front of the label.
++  function plainButtons() {
++    document.querySelectorAll('.action-btn, .action-btn-inline, .gl-tab').forEach(function (b) {
++      b.childNodes.forEach(function (n) {
++        if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/^(\s*)(?:[\u2190-\u2BFF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?\s*/, '$1');
++      });
++    });
++  }
++
++  function build() {
++    plainButtons();
++    var workspace = document.querySelector('.workspace');
++    if (!workspace) {
++      // Older screens have no workspace: wrap whatever follows the title bar in one.
++      var win = document.querySelector('.window-container'), top = win && win.querySelector('.title-bar');
++      if (!top) return;
++      workspace = el('div', { class: 'workspace' });
++      var main = el('div', { class: 'main-content' });
++      while (top.nextSibling) main.appendChild(top.nextSibling);
++      workspace.appendChild(main);
++      win.appendChild(workspace);
++    }
++    var side = workspace.querySelector('.sidebar');
++    if (!side) { side = el('div', { class: 'sidebar' }); workspace.insertBefore(side, workspace.firstChild); }
++
++    var page = decodeURIComponent(location.pathname.split('/').pop()) || HOME;
++    if (/^nbe-/.test(page)) page = MODULES.some(function (m) { return m.path === page; }) ? page : 'nbe-reports.html';
++
++    var nav = el('nav', { class: 'cbs-nav', 'aria-label': 'Modules' });
++    function link(path, code, name) {
++      var a = el('a', { href: path });
++      if (path === page) a.setAttribute('aria-current', 'page');
++      a.appendChild(el('span', { class: 'code' }, code));
++      a.appendChild(el('span', {}, name));
++      nav.appendChild(a);
++    }
++    link(HOME, '', 'Dashboard');
++    GROUPS.forEach(function (g) {
++      var list = MODULES.filter(function (m) { return m.cat === g[0] && m.status !== 'stub'; });
++      if (!list.length) return;
++      nav.appendChild(el('h4', {}, g[1]));
++      list.forEach(function (m) { link(m.path, m.num, m.name); });
++    });
++    side.textContent = '';
++    side.appendChild(nav);
++    var current = nav.querySelector('[aria-current]');
++    if (current) nav.scrollTop = Math.max(0, current.offsetTop - nav.offsetTop - nav.clientHeight / 2);
++
++    var bar = document.querySelector('.title-bar');
++    if (bar) {
++      var btn = el('button', { type: 'button', class: 'cbs-menu-btn', 'aria-label': 'Open menu' }, '☰');
++      btn.addEventListener('click', function () { side.classList.toggle('open'); });
++      bar.insertBefore(btn, bar.firstChild);
++    }
++
++    // Show the real signed-in staff member; never a hard-coded role.
++    var user = document.querySelector('.title-user');
++    if (user) {
++      var info = null;
++      try { info = JSON.parse(localStorage.getItem('avmf_staff_info')); } catch (e) { /* storage blocked */ }
++      info = info && info.info;
++      var name = info && (info.full_name || info.name || info.staff_code);
++      user.textContent = name || '';
++    }
++  }
++
++  if (typeof MODULES !== 'undefined') build();
++  else {
++    var s = document.createElement('script');
++    s.src = 'modules-registry.js';
++    s.onload = build;
++    document.head.appendChild(s);
++  }
++})();
+diff --git a/client-directory.html b/client-directory.html
+index 823ea73..9360d79 100644
+--- a/client-directory.html
++++ b/client-directory.html
+@@ -132,5 +132,6 @@
+ 
+ <!-- Controller Connection [1] -->
+ <script src="client-directory.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/client-maintenance.html b/client-maintenance.html
+index c439300..c8765aa 100644
+--- a/client-maintenance.html
++++ b/client-maintenance.html
+@@ -9,10 +9,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -708,5 +704,6 @@
+ <div id="toastNotification" class="toast" role="alert" aria-live="polite"></div>
+ 
+ <script src="client-maintenance.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/collateral-inventory-risk.html b/collateral-inventory-risk.html
+index c8f388d..b279923 100644
+--- a/collateral-inventory-risk.html
++++ b/collateral-inventory-risk.html
+@@ -8,10 +8,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -307,6 +303,7 @@
+ </div>
+ 
+ <script src="collateral-inventory-risk.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+ 
+diff --git a/credit-sanction-console.html b/credit-sanction-console.html
+index d476d09..54cbf4a 100644
+--- a/credit-sanction-console.html
++++ b/credit-sanction-console.html
+@@ -7,10 +7,6 @@
+ <link rel="stylesheet" href="style2.css"/>
+ </head>
+ <body>
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -232,5 +228,6 @@
+ 
+ <script src="loan-status-guard.js"></script>
+ <script src="credit-sanction-console.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/delinquency-dashboard.html b/delinquency-dashboard.html
+index a76cf2d..5b2876b 100644
+--- a/delinquency-dashboard.html
++++ b/delinquency-dashboard.html
+@@ -23,9 +23,9 @@
+   .kpi-card.par90  { border-left: 4px solid #e74c3c; }
+   .kpi-card.npl    { border-left: 4px solid #922b21; }
+   .kpi-card.clear  { border-left: 4px solid #27ae60; }
+-  .kpi-title { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #777; font-weight: 700; }
++  .kpi-title { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #777; font-weight: 700; }
+   .kpi-value { font-size: 18px; font-weight: 700; color: var(--accent, #0d3460); font-family: monospace; margin-top: 4px; }
+-  .kpi-sub   { font-size: 10px; color: #aaa; margin-top: 2px; }
++  .kpi-sub   { font-size: 12px; color: #aaa; margin-top: 2px; }
+ 
+   /* ── Filter bar ──────────────────────────────────────── */
+   .del-filter-bar {
+@@ -37,7 +37,7 @@
+     margin-bottom: 10px;
+     flex-wrap: wrap;
+   }
+-  .del-filter-bar label { font-size: 11px; font-weight: 600; color: #555; white-space: nowrap; }
++  .del-filter-bar label { font-size: 12.5px; font-weight: 600; color: #555; white-space: nowrap; }
+   .del-filter-bar input,
+   .del-filter-bar select {
+     font-size: 12px; padding: 3px 7px;
+@@ -48,7 +48,7 @@
+ 
+   /* ── PAR badges ──────────────────────────────────────── */
+   .par-badge {
+-    display: inline-block; font-size: 10px; font-weight: 700;
++    display: inline-block; font-size: 12px; font-weight: 700;
+     padding: 1px 7px; border-radius: 10px; text-transform: uppercase;
+   }
+   .par-badge.PAR-0  { background:#e8f5e9; color:#2e7d32; }
+@@ -59,7 +59,7 @@
+ 
+   /* ── Collection status badges ────────────────────────── */
+   .col-badge {
+-    display: inline-block; font-size: 10px; font-weight: 600;
++    display: inline-block; font-size: 12px; font-weight: 600;
+     padding: 1px 6px; border-radius: 3px; text-transform: uppercase;
+     background: #e8eef8; color: #1b5199;
+   }
+@@ -79,7 +79,7 @@
+     display: flex; justify-content: space-between; align-items: center;
+   }
+   .detail-panel .form-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+-  .detail-panel label { font-size: 11px; font-weight: 600; color: #555; width: 130px; min-width: 130px; }
++  .detail-panel label { font-size: 12.5px; font-weight: 600; color: #555; width: 130px; min-width: 130px; }
+   .detail-panel input,
+   .detail-panel select,
+   .detail-panel textarea {
+@@ -101,10 +101,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -302,5 +298,6 @@
+ </div>
+ 
+ <script src="delinquency-dashboard.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/disbursement.html b/disbursement.html
+index b5372a0..db144b2 100644
+--- a/disbursement.html
++++ b/disbursement.html
+@@ -7,10 +7,6 @@
+ <link rel="stylesheet" href="style2.css"/>
+ </head>
+ <body>
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -265,5 +261,6 @@
+      order as credit-sanction-console.html. -->
+ <script src="loan-status-guard.js"></script>
+ <script src="disbursement.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/general-ledger.html b/general-ledger.html
+index e526373..56db216 100644
+--- a/general-ledger.html
++++ b/general-ledger.html
+@@ -19,7 +19,7 @@
+     flex-wrap: wrap;
+   }
+   .gl-filter-bar label {
+-    font-size: 11px;
++    font-size: 12.5px;
+     font-weight: 600;
+     color: var(--label, #555);
+     white-space: nowrap;
+@@ -63,12 +63,12 @@
+   .gl-panel.active { display: block; }
+ 
+   .table-scroll { max-height: 420px; overflow-y: auto; }
+-  .ledger-grid th, .ledger-grid td { font-size: 11.5px; }
+-  code { font-size: 11px; background: #eef1f6; padding: 1px 4px; border-radius: 2px; }
++  .ledger-grid th, .ledger-grid td { font-size: 13px; }
++  code { font-size: 12.5px; background: #eef1f6; padding: 1px 4px; border-radius: 2px; }
+ 
+   .badge-type {
+     display: inline-block;
+-    font-size: 10px;
++    font-size: 12px;
+     font-weight: 700;
+     padding: 1px 6px;
+     border-radius: 10px;
+@@ -94,7 +94,7 @@
+     padding: 8px 12px;
+     text-align: center;
+   }
+-  .summary-tile .tile-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: .5px; }
++  .summary-tile .tile-label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: .5px; }
+   .summary-tile .tile-value { font-size: 16px; font-weight: 700; color: var(--accent, #0d3460); font-family: monospace; }
+   .summary-tile.tb-balanced    .tile-value { color: #1a7a3c; }
+   .summary-tile.tb-unbalanced  { background: #fdecea; border-color: #e57373; }
+@@ -103,10 +103,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -319,6 +315,7 @@
+ </div>
+ 
+ <script src="general-ledger.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+ 
+diff --git a/group-loan-projection.html b/group-loan-projection.html
+index c2750fe..da17d18 100644
+--- a/group-loan-projection.html
++++ b/group-loan-projection.html
+@@ -34,10 +34,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -117,7 +113,7 @@
+             </div>
+ 
+             <div class="section-divider"></div>
+-            <div class="card-header-banner" style="font-size:11px;">Group Registry — select an existing group, or fill in the two "New Group" fields to create one</div>
++            <div class="card-header-banner" style="font-size:12.5px;">Group Registry — select an existing group, or fill in the two "New Group" fields to create one</div>
+ 
+             <div class="form-row">
+               <label>Existing Group ID</label>
+@@ -375,5 +371,6 @@
+ </div>
+ 
+ <script src="group-loan-projection.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/guarantor-asset-registry.html b/guarantor-asset-registry.html
+index 6af01dc..bff54bf 100644
+--- a/guarantor-asset-registry.html
++++ b/guarantor-asset-registry.html
+@@ -9,10 +9,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -284,5 +280,6 @@
+ </div>
+ 
+ <script src="guarantor-asset-registry.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/indexll.html b/indexll.html
+index 33c54ae..87bb98b 100644
+--- a/indexll.html
++++ b/indexll.html
+@@ -3,363 +3,86 @@
+ <head>
+ <meta charset="UTF-8"/>
+ <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+-<title>AVMF CBS v2.0 — Dashboard</title>
++<title>AVMF CBS — Dashboard</title>
+ <link rel="stylesheet" href="style2.css"/>
+ <style>
+-/* ── Dashboard-specific styles ──────────────────────────── */
+-.dash-wrap {
+-  display: flex;
+-  flex-direction: column;
+-  height: 100%;
+-  overflow: hidden;
+-}
+-
+-/* Search bar */
+-.dash-search-bar {
+-  display: flex;
+-  align-items: center;
+-  gap: 10px;
+-  padding: 10px 16px 8px;
+-  border-bottom: 1px solid var(--border-light, #c5daf0);
+-  flex-shrink: 0;
+-}
+-.dash-search-bar input {
+-  flex: 1;
+-  height: 30px;
+-  padding: 0 10px;
+-  border: 1px solid var(--border, #8ab0d0);
+-  border-radius: 4px;
+-  font-size: 12px;
+-  background: var(--input-bg, #fff);
+-  color: var(--text-dark, #0d2a4a);
+-}
+-.dash-search-bar input:focus {
+-  outline: none;
+-  border-color: var(--navy-600, #2560a0);
+-  box-shadow: 0 0 0 2px rgba(37,96,160,.15);
+-}
+-.dash-count {
+-  font-size: 11px;
+-  color: var(--text-muted, #667788);
+-  white-space: nowrap;
+-}
+-
+-/* Category filter pills */
+-.dash-filters {
+-  display: flex;
+-  gap: 6px;
+-  padding: 8px 16px;
+-  flex-wrap: wrap;
+-  flex-shrink: 0;
+-  border-bottom: 1px solid var(--border-light, #c5daf0);
+-}
+-.dash-pill {
+-  padding: 4px 12px;
+-  border-radius: 99px;
+-  font-size: 11px;
+-  font-weight: 500;
+-  cursor: pointer;
+-  border: 1px solid var(--border, #8ab0d0);
+-  background: var(--white, #fff);
+-  color: var(--text-mid, #334455);
+-  transition: all .13s;
+-  user-select: none;
+-}
+-.dash-pill:hover { background: var(--navy-50, #eef4fb); }
+-.dash-pill.active {
+-  background: var(--navy-800, #0d3460);
+-  color: #fff;
+-  border-color: var(--navy-800, #0d3460);
+-}
+-
+-/* Module grid */
+-.module-grid {
+-  display: grid;
+-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+-  gap: 12px;
+-  padding: 14px 16px;
+-  overflow-y: auto;
+-  flex: 1;
+-}
+-.module-card {
+-  background: var(--white, #fff);
+-  border: 1.5px solid var(--border-light, #c5daf0);
+-  border-radius: 6px;
+-  padding: 16px 14px 14px;
+-  cursor: pointer;
+-  transition: all .15s;
+-  box-shadow: 0 1px 3px rgba(0,0,0,.1);
+-  display: flex;
+-  flex-direction: column;
+-  gap: 6px;
+-  position: relative;
+-}
+-.module-card:hover {
+-  transform: translateY(-3px);
+-  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+-  border-color: var(--navy-600, #2560a0);
+-}
+-.module-card.disabled {
+-  opacity: .5;
+-  cursor: not-allowed;
+-  pointer-events: none;
+-}
+-.module-card .card-icon { font-size: 28px; line-height: 1; }
+-.module-card .card-num { font-size: 9px; font-weight: 700; color: var(--text-muted, #667788); letter-spacing: .08em; text-transform: uppercase; }
+-.module-card .card-name { font-size: 12px; font-weight: 600; color: var(--text-dark, #0d2a4a); line-height: 1.3; }
+-.module-card .card-desc { font-size: 10px; color: var(--text-muted, #667788); line-height: 1.4; }
+-.module-card .card-cat {
+-  position: absolute; top: 10px; right: 10px;
+-  font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 99px;
+-  background: var(--navy-50, #eef4fb); color: var(--navy-600, #2560a0);
+-  text-transform: uppercase; letter-spacing: .05em;
+-}
+-.module-card .card-status {
+-  font-size: 9px; font-weight: 700;
+-  padding: 2px 6px; border-radius: 3px; display: inline-block; margin-top: 2px;
+-}
+-.module-card .card-status.live { background: #e8f8ee; color: #1a7a3c; }
+-.module-card .card-status.wip { background: #fff3e0; color: #b45309; }
+-.module-card .card-status.stub { background: #f0f0f0; color: #888; }
+-
+-/* Empty state */
+-.dash-empty {
+-  grid-column: 1/-1;
+-  text-align: center;
+-  padding: 40px;
+-  color: var(--text-muted, #667788);
+-  font-size: 13px;
+-}
+-
+-/* Status bar */
+-.dash-status {
+-  padding: 5px 16px;
+-  font-size: 10px;
+-  color: var(--text-muted, #667788);
+-  border-top: 1px solid var(--border-light, #c5daf0);
+-  background: var(--navy-50, #eef4fb);
+-  flex-shrink: 0;
+-}
+-
+-/* Sidebar nav for dashboard uses category filter */
+-.cat-nav { padding: 6px 0; }
+-.cat-item {
+-  display: flex; align-items: center; gap: 8px;
+-  padding: 7px 14px;
+-  cursor: pointer;
+-  font-size: 11px; font-weight: 500;
+-  color: var(--text-mid, #334455);
+-  border-left: 3px solid transparent;
+-  transition: all .12s;
+-}
+-.cat-item:hover { background: rgba(255,255,255,.35); border-left-color: var(--navy-300, #7aadd4); }
+-.cat-item.active { background: rgba(13,52,96,.12); border-left-color: var(--amber, #e69c24); color: var(--navy-900, #061d3a); font-weight: 700; }
+-.cat-icon { font-size: 14px; flex-shrink: 0; }
+-.cat-badge {
+-  margin-left: auto;
+-  font-size: 9px; font-weight: 700;
+-  background: var(--navy-800, #0d3460); color: #fff;
+-  padding: 1px 5px; border-radius: 99px;
+-}
+-.cat-item.active .cat-badge { background: var(--amber, #e69c24); color: var(--navy-900, #061d3a); }
++  .dash-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
++  .dash-head h1 { margin:0; color:var(--navy-900); font-weight:600; }
++  .dash-head input { width:320px; max-width:100%; }
++  .dash-section { margin:0 0 20px; }
++  .dash-section h2 { font-size:12px; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin:0 0 8px; }
++  .module-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
++  .module-card { display:block; background:#fff; border:1px solid var(--border-light); border-radius:8px; padding:14px 16px; text-decoration:none; color:var(--text-dark); box-shadow:var(--shadow-sm); }
++  .module-card:hover { border-color:var(--navy-500); box-shadow:var(--shadow-md); }
++  .card-num { font-size:11px; color:var(--text-muted); }
++  .card-name { font-size:14px; font-weight:600; color:var(--navy-900); margin:2px 0 4px; }
++  .card-desc { font-size:12px; color:var(--text-muted); }
++  .dash-empty { color:var(--text-muted); }
+ </style>
+ </head>
+ <body>
+-
+ <div class="window-container">
+-
+-  <!-- ── Title Bar ─────────────────────────────────────── -->
+   <div class="title-bar">
+     <div class="title-branding-block">
+-      <svg class="header-logo-svg" viewBox="0 0 100 100">
+-        <path d="M25,35 C30,20 45,15 65,18 C75,20 85,28 88,38 C90,45 80,55 83,62 C85,68 92,72 90,78 C88,84 80,82 76,88 C72,94 65,88 60,82 C55,80 50,92 42,90 C30,88 35,75 28,70 C20,65 12,62 10,52 C8,42 15,38 25,35 Z" fill="#e69c24"/>
+-        <path d="M25,35 C30,20 45,15 65,18 C75,20 85,28 88,38 C90,45 80,55 83,62 C74,60 62,54 55,42 C50,48 44,52 38,58 Z" fill="#1b5199"/>
+-        <polygon points="45,45 45,35 50,35 50,45" fill="#ffffff"/>
+-        <polygon points="53,45 53,32 58,32 58,45" fill="#ffffff"/>
+-        <polygon points="61,45 61,30 66,30 66,45" fill="#ffffff"/>
+-        <polyline points="35,42 45,48 68,36" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+-      </svg>
++      <img class="header-logo-svg" src="logo.png" alt=""/>
+       <div class="title-text-block">
+         <span class="title-main">Africa Village Microfinance</span>
+-        <span class="title-sub">Core Banking System v2.0 — Module Dashboard</span>
++        <span class="title-sub">Core Banking System</span>
+       </div>
+     </div>
+     <div class="title-meta">
+       <span id="systemDate" class="title-date"></span>
+-      <span class="title-user">👤 Operator</span>
+-    </div>
+-    <div class="window-controls">
+-      <span title="Minimize">─</span>
+-      <span title="Maximize">▢</span>
+-      <span title="Close" class="wc-close">✕</span>
++      <span class="title-user"></span>
+     </div>
+   </div>
+-
+-  <!-- ── Workspace ─────────────────────────────────────── -->
+   <div class="workspace">
+-
+-    <!-- Left Sidebar — category filter -->
+-    <div class="sidebar">
+-      <div class="sidebar-header">
+-        <span class="sidebar-header-icon">🏠</span>
+-        Module Navigator
+-      </div>
+-      <div class="cat-nav" id="catNav"></div>
+-      <div class="sidebar-footer-brand">
+-        <svg viewBox="0 0 100 100" width="28" height="28">
+-          <path d="M25,35 C30,20 45,15 65,18 C75,20 85,28 88,38 C90,45 80,55 83,62 C74,60 62,54 55,42 C50,48 44,52 38,58 Z" fill="#e69c24" opacity="0.7"/>
+-        </svg>
+-        <span>AVMF CBS v2.0</span>
+-      </div>
+-    </div>
+-
+-    <!-- Main Content -->
+-    <div class="main-content">
+-      <div class="module-view active">
+-        <div class="context-badge-bar">
+-          <span class="badge-icon">🏠</span>
+-          Central Dashboard — Select a Module to Open
+-        </div>
+-
+-        <div class="dash-wrap">
+-          <!-- Search + count -->
+-          <div class="dash-search-bar">
+-            <input type="text" id="moduleSearch" placeholder="Search modules by name or category…"/>
+-            <span class="dash-count" id="moduleCount">18 modules</span>
+-          </div>
+-
+-          <!-- Filter pills -->
+-          <div class="dash-filters" id="dashFilters"></div>
+-
+-          <!-- Module cards -->
+-          <div class="module-grid" id="moduleGrid"></div>
+-
+-          <!-- Status bar -->
+-          <div class="dash-status" id="dashStatus">AVMF CBS v2.0 — All systems operational</div>
+-        </div>
++    <div class="sidebar"></div>
++    <main class="main-content">
++      <div class="dash-head">
++        <h1>Dashboard</h1>
++        <input type="search" id="moduleSearch" placeholder="Search by module name or number" aria-label="Search modules"/>
+       </div>
+-    </div>
+-
+-    <!-- Right action sidebar -->
+-    <div class="action-sidebar">
+-      <div class="sidebar-footer">AVMF CBS v2.0</div>
+-    </div>
+-
++      <div id="moduleGrid"></div>
++    </main>
+   </div>
+ </div>
+ 
+ <script src="modules-registry.js"></script>
+ <script>
+-const CATEGORIES = [
+-  { id: 'all', label: 'All Modules', icon: '🌐' },
+-  { id: 'client', label: 'Client Management', icon: '👤' },
+-  { id: 'credit', label: 'Credit Operations', icon: '📋' },
+-  { id: 'risk', label: 'Risk & Collateral', icon: '🛡️' },
+-  { id: 'teller', label: 'Teller & Cash', icon: '🏧' },
+-  { id: 'financials', label: 'Financials & Ledger', icon: '💰' },
+-  { id: 'reports', label: 'Reports', icon: '📊' },
+-  { id: 'admin', label: 'Administration', icon: '⚙️' },
+-  { id: 'dev', label: 'Diagnostics & Tools', icon: '🧪' },
+-];
+-
+-let currentCat = 'all';
+-let searchTerm = '';
+-
+-/* ── Counts per category ─── */
+-function countByCat(catId) {
+-  return catId === 'all'
+-    ? MODULES.length
+-    : MODULES.filter(m => m.cat === catId).length;
+-}
+-
+-/* ── Render sidebar categories ─── */
+-function renderCatNav() {
+-  document.getElementById('catNav').innerHTML = CATEGORIES.map(c => `
+-    <div class="cat-item ${c.id === currentCat ? 'active' : ''}"
+-         onclick="setFilter('${c.id}')">
+-      <span class="cat-icon">${c.icon}</span>
+-      <span>${c.label}</span>
+-      <span class="cat-badge">${countByCat(c.id)}</span>
+-    </div>
+-  `).join('');
+-}
+-
+-/* ── Render filter pills ─── */
+-function renderPills() {
+-  document.getElementById('dashFilters').innerHTML = CATEGORIES.map(c => `
+-    <div class="dash-pill ${c.id === currentCat ? 'active' : ''}"
+-         onclick="setFilter('${c.id}')">
+-      ${c.icon} ${c.label} (${countByCat(c.id)})
+-    </div>
+-  `).join('');
+-}
+-
+-/* ── Render module cards ─── */
+-function renderModules() {
+-  let list = MODULES;
+-  if (currentCat !== 'all') list = list.filter(m => m.cat === currentCat);
+-  if (searchTerm) list = list.filter(m =>
+-    m.name.toLowerCase().includes(searchTerm) ||
+-    m.desc.toLowerCase().includes(searchTerm) ||
+-    m.num.includes(searchTerm)
+-  );
+-
+-  const grid = document.getElementById('moduleGrid');
+-  const count = document.getElementById('moduleCount');
+-  count.textContent = `${list.length} module${list.length !== 1 ? 's' : ''}`;
+-
+-  if (!list.length) {
+-    grid.innerHTML = '<div class="dash-empty">No modules match your search.</div>';
+-    return;
++(function () {
++  var GROUPS = [['client','Clients'],['credit','Lending'],['risk','Risk & Collateral'],['teller','Teller & Cash'],
++                ['financials','Accounting'],['reports','Reports'],['admin','Administration'],['dev','System Tools']];
++  var grid = document.getElementById('moduleGrid');
++  function el(tag, cls, text) {
++    var e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e;
+   }
+-
+-  grid.innerHTML = list.map(m => `
+-    <div class="module-card ${m.status === 'stub' ? 'disabled' : ''}"
+-         onclick="openModule('${m.path}', '${m.status}')"
+-         title="${m.name}">
+-      <span class="card-cat">${m.cat}</span>
+-      <div class="card-icon">${m.icon}</div>
+-      <div class="card-num">Module ${m.num}</div>
+-      <div class="card-name">${m.name}</div>
+-      <div class="card-desc">${m.desc}</div>
+-      <span class="card-status ${m.status}">${
+-        m.status === 'live' ? '● Live' :
+-        m.status === 'wip' ? '◐ In Progress' :
+-        '○ Not Built'
+-      }</span>
+-    </div>
+-  `).join('');
+-}
+-
+-function openModule(path, status) {
+-  if (status === 'stub') return;
+-  window.location.href = path;
+-}
+-
+-function setFilter(catId) {
+-  currentCat = catId;
+-  renderCatNav();
+-  renderPills();
+-  renderModules();
+-  document.getElementById('dashStatus').textContent =
+-    `Showing: ${catId === 'all' ? 'All Modules' : CATEGORIES.find(c=>c.id===catId)?.label}`;
+-}
+-
+-/* ── Search ─── */
+-document.getElementById('moduleSearch').addEventListener('input', function() {
+-  searchTerm = this.value.toLowerCase().trim();
+-  renderModules();
+-});
+-
+-/* ── System Date ─── */
+-document.getElementById('systemDate').textContent = new Date().toLocaleDateString('en-ET', {
+-  weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+-});
+-
+-/* ── Init ─── */
+-renderCatNav();
+-renderPills();
+-renderModules();
++  function render(term) {
++    grid.textContent = '';
++    GROUPS.forEach(function (g) {
++      var list = MODULES.filter(function (m) {
++        return m.cat === g[0] && m.status !== 'stub' &&
++          (m.num + ' ' + m.name + ' ' + m.desc).toLowerCase().indexOf(term) !== -1;
++      });
++      if (!list.length) return;
++      var section = el('section', 'dash-section'), cards = el('div', 'module-grid');
++      section.appendChild(el('h2', '', g[1]));
++      list.forEach(function (m) {
++        var a = el('a', 'module-card'); a.href = m.path;
++        a.appendChild(el('div', 'card-num', m.num));
++        a.appendChild(el('div', 'card-name', m.name));
++        a.appendChild(el('div', 'card-desc', m.desc));
++        cards.appendChild(a);
++      });
++      section.appendChild(cards);
++      grid.appendChild(section);
++    });
++    if (!grid.firstChild) grid.appendChild(el('p', 'dash-empty', 'No modules match your search.'));
++  }
++  document.getElementById('moduleSearch').addEventListener('input', function () { render(this.value.toLowerCase().trim()); });
++  document.getElementById('systemDate').textContent = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
++  render('');
++})();
+ </script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/ledger-report.html b/ledger-report.html
+index 1d823b5..efd076d 100644
+--- a/ledger-report.html
++++ b/ledger-report.html
+@@ -27,7 +27,7 @@
+   flex-shrink: 0;
+ }
+ .ledger-id-field { display: flex; flex-direction: column; gap: 4px; }
+-.ledger-id-field label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .04em; }
++.ledger-id-field label { font-size: 12.5px; font-weight: 500; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .04em; }
+ .ledger-id-field input, .ledger-id-field select {
+   height: 30px;
+   padding: 0 8px;
+@@ -90,15 +90,15 @@
+   flex-shrink: 0;
+ }
+ .acct-card-left { display: flex; flex-direction: column; gap: 3px; min-width: 180px; }
+-.acct-badge { font-size: 9px; font-weight: 700; color: #e69c24; letter-spacing: .12em; text-transform: uppercase; }
++.acct-badge { font-size: 11px; font-weight: 700; color: #e69c24; letter-spacing: .12em; text-transform: uppercase; }
+ .acct-number { font-size: 18px; font-weight: 700; color: #fff; font-family: var(--font-mono, monospace); letter-spacing: .06em; }
+ .acct-borrower { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 2px; }
+ .acct-card-right { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: center; }
+ .acct-meta { display: flex; flex-direction: column; gap: 2px; }
+-.acct-meta-label { font-size: 9px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
++.acct-meta-label { font-size: 11px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
+ .acct-meta-value { font-size: 12px; color: #fff; font-weight: 500; }
+ .status-pill {
+-  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
++  font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
+   background: rgba(255,255,255,.15); color: #fff;
+ }
+ .status-pill.performing { background: #16a34a22; color: #86efac; border: 1px solid #16a34a66; }
+@@ -120,7 +120,7 @@
+   padding: 8px 12px;
+   display: flex; flex-direction: column; gap: 2px;
+ }
+-.kpi-tile-label { font-size: 10px; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .05em; }
++.kpi-tile-label { font-size: 12px; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .05em; }
+ .kpi-tile-value { font-size: 15px; font-weight: 600; color: var(--color-text-primary, #111); font-family: var(--font-mono, monospace); }
+ .kpi-tile-value.orange { color: #b45309; }
+ .kpi-tile-value.red    { color: #dc2626; }
+@@ -150,7 +150,7 @@
+ .ltab:hover:not(.active) { color: var(--color-text-primary, #111); background: var(--color-background-secondary, #f5f6f8); }
+ .ltab-actions { margin-left: auto; display: flex; gap: 6px; padding-right: 4px; }
+ .btn-export, .btn-print-rpt {
+-  font-size: 11px; padding: 4px 10px;
++  font-size: 12.5px; padding: 4px 10px;
+   border-radius: var(--border-radius-sm, 4px);
+   cursor: pointer; border: 0.5px solid var(--color-border-secondary, #c8ccd4);
+   background: var(--color-background-primary, #fff);
+@@ -170,9 +170,9 @@
+   flex-shrink: 0;
+ }
+ .rpt-title { font-size: 13px; font-weight: 600; color: var(--color-text-primary, #111); }
+-.rpt-sub   { font-size: 11px; color: var(--color-text-secondary, #666); margin-top: 2px; }
++.rpt-sub   { font-size: 12.5px; color: var(--color-text-secondary, #666); margin-top: 2px; }
+ .rpt-legend { display: flex; gap: 12px; align-items: center; }
+-.leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary, #666); }
++.leg { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--color-text-secondary, #666); }
+ .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+ .leg-dot.green  { background: #16a34a; }
+ .leg-dot.red    { background: #dc2626; }
+@@ -180,7 +180,7 @@
+ 
+ /* ── Audit notice ───────────────────────────────────── */
+ .audit-note {
+-  font-size: 11px; color: #92400e;
++  font-size: 12.5px; color: #92400e;
+   background: #fffbeb; border: 0.5px solid #fde68a;
+   border-radius: var(--border-radius-sm, 4px);
+   padding: 6px 10px; margin: 0 0 6px;
+@@ -191,14 +191,14 @@
+ .tbl-wrap { overflow: auto; flex: 1; }
+ .rpt-table {
+   width: 100%; border-collapse: collapse;
+-  font-size: 11.5px;
++  font-size: 13px;
+ }
+ .rpt-table th {
+   position: sticky; top: 0; z-index: 2;
+   background: var(--color-background-secondary, #f5f6f8);
+   border-bottom: 1px solid var(--color-border-secondary, #c8ccd4);
+   padding: 6px 8px;
+-  font-size: 10px; font-weight: 600; text-transform: uppercase;
++  font-size: 12px; font-weight: 600; text-transform: uppercase;
+   letter-spacing: .04em; color: var(--color-text-secondary, #666);
+   white-space: nowrap;
+ }
+@@ -222,7 +222,7 @@
+ }
+ .ref-code {
+   font-family: var(--font-mono, monospace);
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   background: var(--color-background-secondary, #f5f6f8);
+   padding: 1px 5px; border-radius: 3px;
+ }
+@@ -254,7 +254,7 @@
+ }
+ .loan-params-panel.visible { display: flex; }
+ .lpf { display: flex; flex-direction: column; gap: 3px; min-width: 110px; }
+-.lpf label { font-size: 10px; font-weight: 500; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .04em; }
++.lpf label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .04em; }
+ .lpf input, .lpf select {
+   height: 28px; padding: 0 7px;
+   border: 0.5px solid var(--color-border-secondary, #c8ccd4);
+@@ -274,10 +274,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -413,10 +409,10 @@
+               <input type="number" id="lrInitialAccrued" value="0" step="0.01"/>
+             </div>
+             <div style="display:flex;flex-direction:column;gap:6px;justify-content:flex-end;">
+-              <label style="font-size:10px;display:flex;gap:5px;align-items:center;cursor:pointer;">
++              <label style="font-size:12px;display:flex;gap:5px;align-items:center;cursor:pointer;">
+                 <input type="checkbox" id="lrIncludeFee" checked/> Include Processing Fee (ETB 1,000)
+               </label>
+-              <label style="font-size:10px;display:flex;gap:5px;align-items:center;cursor:pointer;">
++              <label style="font-size:12px;display:flex;gap:5px;align-items:center;cursor:pointer;">
+                 <input type="checkbox" id="lrSimulateLate" checked/> Simulate Late Payment (Inst. 1)
+               </label>
+             </div>
+@@ -625,5 +621,6 @@
+ </div>
+ 
+ <script src="ledger-report.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/loan-account-maintenance.html b/loan-account-maintenance.html
+index da3bfa0..42925dc 100644
+--- a/loan-account-maintenance.html
++++ b/loan-account-maintenance.html
+@@ -8,10 +8,6 @@
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ </head>
+ <body>
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -393,5 +389,6 @@
+ 
+ <script src="loan-status-guard.js"></script>
+ <script src="loan-account-maintenance.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/loan-application.html b/loan-application.html
+index e6b6142..5a3c177 100644
+--- a/loan-application.html
++++ b/loan-application.html
+@@ -9,10 +9,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -184,5 +180,6 @@
+ </div>
+ 
+ <script src="loan-application.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/loan-appraisal-management.html b/loan-appraisal-management.html
+index 9dbf0a8..8696625 100644
+--- a/loan-appraisal-management.html
++++ b/loan-appraisal-management.html
+@@ -168,7 +168,7 @@
+             </div>
+ 
+             <div class="form-spacer" style="height:16px;"></div>
+-            <div class="card-header-banner" style="font-size:11px;color:var(--muted,#888);">
++            <div class="card-header-banner" style="font-size:12.5px;color:var(--muted,#888);">
+               ℹ️ Save updates Recommended &amp; Approved amounts and advances status to <strong>Appraisal</strong>.
+               Analysis fields (Risk Rating, DSR, Conditions) are for officer use only and are not persisted.
+             </div>
+@@ -201,5 +201,6 @@
+ 
+ <script src="loan-status-guard.js"></script>
+ <script src="loan-appraisal-management.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/loan-repayment-collection.html b/loan-repayment-collection.html
+index 3b95352..c29812b 100644
+--- a/loan-repayment-collection.html
++++ b/loan-repayment-collection.html
+@@ -18,7 +18,7 @@
+   flex-shrink: 0;
+ }
+ .rpc-field { display: flex; flex-direction: column; gap: 4px; }
+-.rpc-field label { font-size: 11px; font-weight: 500; color: var(--text-mid, #334455); text-transform: uppercase; letter-spacing: .04em; }
++.rpc-field label { font-size: 12.5px; font-weight: 500; color: var(--text-mid, #334455); text-transform: uppercase; letter-spacing: .04em; }
+ .rpc-field input, .rpc-field select {
+   height: 30px; padding: 0 8px;
+   border: 0.5px solid var(--border, #8ab0d0);
+@@ -41,11 +41,11 @@
+   border-radius: 8px; padding: 12px 16px; flex-shrink: 0;
+ }
+ .rpc-summary-left { display: flex; flex-direction: column; gap: 3px; min-width: 180px; }
+-.rpc-badge { font-size: 9px; font-weight: 700; color: #e69c24; letter-spacing: .12em; text-transform: uppercase; }
++.rpc-badge { font-size: 11px; font-weight: 700; color: #e69c24; letter-spacing: .12em; text-transform: uppercase; }
+ .rpc-acct-no { font-size: 18px; font-weight: 700; color: #fff; font-family: var(--font-mono, monospace); letter-spacing: .05em; }
+ .rpc-borrower { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 2px; }
+ .rpc-summary-right { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: center; }
+-.rpc-meta-label { font-size: 9px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
++.rpc-meta-label { font-size: 11px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
+ .rpc-meta-value { font-size: 12px; color: #fff; font-weight: 500; margin-top: 2px; }
+ .rpc-meta-value.warn { color: #fcd34d; }
+ .rpc-meta-value.danger { color: #fca5a5; }
+@@ -68,7 +68,7 @@
+ .grid-two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+ .lpf { display: flex; flex-direction: column; gap: 3px; }
+ .lpf.full { grid-column: 1 / -1; }
+-.lpf label { font-size: 10px; font-weight: 500; color: var(--text-mid, #334455); text-transform: uppercase; letter-spacing: .04em; }
++.lpf label { font-size: 12px; font-weight: 500; color: var(--text-mid, #334455); text-transform: uppercase; letter-spacing: .04em; }
+ .lpf input, .lpf select {
+   height: 30px; padding: 0 8px;
+   border: 0.5px solid var(--border, #8ab0d0);
+@@ -76,29 +76,29 @@
+   font-size: 13px; background: var(--input-bg, #fff); color: var(--text-dark, #0d2a4a);
+ }
+ .lpf.checkbox { flex-direction: row; align-items: center; gap: 6px; }
+-.lpf.checkbox label { text-transform: none; font-size: 11px; letter-spacing: 0; cursor: pointer; }
++.lpf.checkbox label { text-transform: none; font-size: 12.5px; letter-spacing: 0; cursor: pointer; }
+ 
+ /* Hierarchy breakdown table */
+ .hier-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+ .hier-table td, .hier-table th { padding: 7px 8px; border-bottom: 0.5px solid var(--border-light, #c5daf0); }
+-.hier-table th { text-align: left; font-size: 10px; text-transform: uppercase; color: var(--text-muted, #667788); letter-spacing: .04em; }
++.hier-table th { text-align: left; font-size: 12px; text-transform: uppercase; color: var(--text-muted, #667788); letter-spacing: .04em; }
+ .hier-table td.r, .hier-table th.r { text-align: right; font-family: var(--font-mono, monospace); }
+ .hier-step-num {
+   display: inline-flex; align-items: center; justify-content: center;
+   width: 18px; height: 18px; border-radius: 50%;
+   background: var(--navy-100, #ddeaf7); color: var(--navy-800, #0d3460);
+-  font-size: 10px; font-weight: 700; margin-right: 6px;
++  font-size: 12px; font-weight: 700; margin-right: 6px;
+ }
+ .hier-table tr.hier-total td { font-weight: 700; border-top: 1px solid var(--border, #8ab0d0); border-bottom: none; }
+ .hier-table tr.hier-excess td { color: #b45309; font-style: italic; }
+ .hier-table tr.hier-zero td { color: var(--text-muted, #667788); }
+ 
+ .audit-note {
+-  font-size: 11px; color: #92400e; background: #fffbeb; border: 0.5px solid #fde68a;
++  font-size: 12.5px; color: #92400e; background: #fffbeb; border: 0.5px solid #fde68a;
+   border-radius: 4px; padding: 6px 10px; margin: 10px 0 0;
+ }
+ .penalty-note {
+-  font-size: 11px; color: var(--navy-800,#0d3460); background: var(--navy-50,#eef4fb);
++  font-size: 12.5px; color: var(--navy-800,#0d3460); background: var(--navy-50,#eef4fb);
+   border: 0.5px solid var(--border,#8ab0d0); border-radius: 4px; padding: 6px 10px; margin-top: 8px;
+ }
+ 
+@@ -117,10 +117,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -314,6 +310,7 @@
+ 
+ <script src="loan-status-guard.js"></script>
+ <script src="loan-repayment-collection.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+ 
+diff --git a/loan-repayment-posting.html b/loan-repayment-posting.html
+index 9d8e27a..188e0fd 100644
+--- a/loan-repayment-posting.html
++++ b/loan-repayment-posting.html
+@@ -116,5 +116,6 @@
+ </div>
+ 
+ <script src="loan-repayment-posting.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/loan-status-guard-test.html b/loan-status-guard-test.html
+index 3a4bb36..6bb258f 100644
+--- a/loan-status-guard-test.html
++++ b/loan-status-guard-test.html
+@@ -26,14 +26,14 @@
+   }
+   .diag-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; align-items: flex-end; }
+   .diag-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
+-  .diag-field label { font-size: 11px; font-weight: 600; color: #556; }
++  .diag-field label { font-size: 12.5px; font-weight: 600; color: #556; }
+   .diag-field select, .diag-field input {
+     font-size: 13px;
+     padding: 5px 8px;
+     border: 1px solid var(--border, #c8cdd5);
+     border-radius: 4px;
+   }
+-  .diag-hint { font-size: 11px; color: #889; font-weight: 400; text-transform: none; letter-spacing: 0; }
++  .diag-hint { font-size: 12.5px; color: #889; font-weight: 400; text-transform: none; letter-spacing: 0; }
+   .diag-result {
+     margin-top: 10px;
+     padding: 10px 14px;
+@@ -47,7 +47,7 @@
+   .diag-result .badge {
+     display: inline-block;
+     font-weight: 700;
+-    font-size: 11px;
++    font-size: 12.5px;
+     text-transform: uppercase;
+     padding: 2px 8px;
+     border-radius: 10px;
+@@ -55,7 +55,7 @@
+   }
+   .diag-result.allowed .badge { background: #2e7d32; color: #fff; }
+   .diag-result.blocked .badge { background: #b71c1c; color: #fff; }
+-  .diag-matrix { width: 100%; border-collapse: collapse; font-size: 11.5px; }
++  .diag-matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+   .diag-matrix th, .diag-matrix td { border: 1px solid var(--border, #d0d4da); padding: 6px 8px; text-align: left; }
+   .diag-matrix th { background: var(--bg-alt, #f4f6f9); font-weight: 700; color: var(--accent, #0d3460); }
+   .diag-matrix td.mods { color: #445; }
+@@ -64,14 +64,14 @@
+     display: inline-block;
+     padding: 2px 10px;
+     border-radius: 10px;
+-    font-size: 10px;
++    font-size: 12px;
+     font-weight: 700;
+     margin-left: 8px;
+     vertical-align: middle;
+   }
+   .guard-status.loaded  { background: #e8f5e9; color: #2e7d32; }
+   .guard-status.missing { background: #ffebee; color: #b71c1c; }
+-  code { background: #eef1f6; padding: 1px 5px; border-radius: 3px; font-size: 11.5px; }
++  code { background: #eef1f6; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+   .diag-btn {
+     font-size: 12px; font-weight: 600; padding: 0 16px; height: 30px;
+     border-radius: 4px; border: 1px solid var(--accent, #0d3460);
+@@ -82,10 +82,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -147,7 +143,7 @@
+         </div>
+ 
+         <div class="diag-panel" style="margin-top:10px;">
+-          <p style="font-size:11px;color:#667;margin:0;">
++          <p style="font-size:12.5px;color:#667;margin:0;">
+             Diagnostic page for <code>loan-status-guard.js</code>. Use it to verify transition rules and run
+             live checks against Supabase before wiring changes into a real module. Doesn't write to
+             <code>loanmasterrecords</code> — only reads.
+@@ -448,5 +444,6 @@ function toggleMaximize() {
+   }
+ }
+ </script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/login-cbs.html b/login-cbs.html
+index e6d8110..ac69e80 100644
+--- a/login-cbs.html
++++ b/login-cbs.html
+@@ -7,27 +7,30 @@
+ <title>AVMF CBS — Sign in</title>
+ <style>
+   * { box-sizing: border-box; }
+-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#eef2f7; font:14px/1.5 "Segoe UI", Arial, sans-serif; color:#1f2937; }
+-  .card { width:100%; max-width:380px; background:#fff; border-radius:10px; box-shadow:0 4px 18px rgba(20,40,80,.15); padding:28px 28px 22px; }
+-  h1 { margin:0 0 2px; font-size:20px; color:#1b5199; }
++  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(#0b1f36 0 42%, #eef1f5 42%); font:14px/1.5 "Segoe UI", Arial, sans-serif; color:#1f2937; }
++  .card { width:100%; max-width:380px; background:#fff; border-radius:8px; border-top:3px solid #e69c24; box-shadow:0 16px 40px rgba(16,24,40,.18); padding:32px 32px 24px; }
++  h1 { margin:0 0 2px; font-size:20px; color:#1f5a96; }
+   .sub { margin:0 0 18px; color:#64748b; font-size:12px; }
+   label { display:block; font-weight:600; font-size:12px; margin:12px 0 4px; }
+   input[type=email], input[type=password] { width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; }
+-  input:focus { outline:2px solid #93b4e0; border-color:#1b5199; }
+-  button.primary { width:100%; margin-top:18px; padding:11px; background:#1b5199; color:#fff; border:0; border-radius:6px; font-weight:700; font-size:15px; cursor:pointer; }
++  input:focus { outline:2px solid #93b4e0; border-color:#1f5a96; }
++  button.primary { width:100%; margin-top:18px; padding:11px; background:#1f5a96; color:#fff; border:0; border-radius:6px; font-weight:700; font-size:15px; cursor:pointer; }
+   button.primary:disabled { opacity:.6; cursor:default; }
+   .msg { margin-top:12px; padding:8px 10px; border-radius:6px; font-size:12px; display:none; }
+   .msg.err { display:block; background:#fde8e8; color:#9b1c1c; border:1px solid #f5b5b5; }
+   .msg.info { display:block; background:#e8f0fb; color:#1b4a8a; border:1px solid #b6c6dc; }
+   .msg.ok { display:block; background:#e8f8ee; color:#166534; border:1px solid #9fd8b0; }
+   .links { margin-top:14px; text-align:center; font-size:12px; }
+-  a { color:#1b5199; }
++  a { color:#1f5a96; }
+   .hide { display:none; }
+   .foot { margin-top:16px; text-align:center; font-size:11px; color:#94a3b8; }
++  .brand { display:block; height:64px; margin:0 auto 12px; }
++  h1, .sub { text-align:center; }
+ </style>
+ </head>
+ <body>
+ <div class="card">
++  <img class="brand" src="logo.png" alt=""/>
+   <h1>Africa Village Microfinance</h1>
+   <p class="sub">Core Banking System — staff sign-in</p>
+   <div id="msg" class="msg" role="alert"></div>
+diff --git a/modules-registry.js b/modules-registry.js
+index fa803be..3f2cfc9 100644
+--- a/modules-registry.js
++++ b/modules-registry.js
+@@ -90,6 +90,20 @@ const MODULES = [
+   desc: 'Record installment payments — allocates penalty→interest→principal, posts atomically to ledger, schedule, and GL',
+   status: 'live'
+ },
++{
++  num: '10c', name: 'Repayment Verification',
++  icon: '🧾', cat: 'credit',
++  path: 'repayment-verification.html',
++  desc: 'Checker review and verification of posted repayments',
++  status: 'live'
++},
++{
++  num: '17a', name: 'Aging and Provisioning',
++  icon: '📊', cat: 'reports',
++  path: 'nbe-aging-provisioning.html',
++  desc: 'Loan classification by days past due and required provisions',
++  status: 'live'
++},
+ {
+   num: '11', name: 'Loan Ledger Report',
+   icon: '📊', cat: 'reports',
+diff --git a/nbe-aging-provisioning.html b/nbe-aging-provisioning.html
+index 3913325..fe320fe 100644
+--- a/nbe-aging-provisioning.html
++++ b/nbe-aging-provisioning.html
+@@ -51,7 +51,7 @@
+   display: inline-block;
+   padding: 2px 8px;
+   border-radius: 99px;
+-  font-size: 10px;
++  font-size: 12px;
+   font-weight: 700;
+ }
+ .cat-performing  { background: #e8f8ee; color: #1a7a3c; }
+@@ -68,7 +68,7 @@
+ @media print {
+   .sidebar, .title-bar, .filter-bar, .context-badge-bar, .no-print, .sub-footer-token { display: none !important; }
+   .workspace, .window-container, .main-content { display: block !important; height: auto !important; overflow: visible !important; }
+-  table { font-size: 10px; }
++  table { font-size: 12px; }
+ }
+ </style>
+ </head>
+@@ -152,7 +152,7 @@
+             <div>Designation: <strong id="sgDes">&nbsp;</strong></div>
+             <div>Signature</div><div>Date</div>
+           </div>
+-          <div style="font-size:11px; color:#64748b; margin:6px 16px 0;">All amounts in Birr. Classification and provisioning follow MFI/28/2016 articles 7 and 8: the entire outstanding loan is classified, and only cash deposits and federal government securities are deducted.</div>
++          <div style="font-size:12.5px; color:#64748b; margin:6px 16px 0;">All amounts in Birr. Classification and provisioning follow MFI/28/2016 articles 7 and 8: the entire outstanding loan is classified, and only cash deposits and federal government securities are deducted.</div>
+         </div>
+ 
+         <div style="padding:0 16px 12px; overflow-x:auto;" class="detail-wrap">
+@@ -171,5 +171,6 @@
+ </div>
+ 
+ <script src="nbe-aging-provisioning.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/nbe-balance-sheet.html b/nbe-balance-sheet.html
+index add3255..5abdf49 100644
+--- a/nbe-balance-sheet.html
++++ b/nbe-balance-sheet.html
+@@ -11,7 +11,7 @@
+     background: var(--bg-alt, #f4f6f9); border: 1px solid var(--border, #d0d4da);
+     border-radius: 4px; margin-bottom: 12px; flex-wrap: wrap;
+   }
+-  .gl-filter-bar label { font-size: 11px; font-weight: 600; color: var(--label, #555); white-space: nowrap; }
++  .gl-filter-bar label { font-size: 12.5px; font-weight: 600; color: var(--label, #555); white-space: nowrap; }
+   .gl-filter-bar input, .gl-filter-bar select {
+     font-size: 12px; padding: 3px 7px; border: 1px solid var(--border, #c8cdd5);
+     border-radius: 3px; height: 26px;
+@@ -20,7 +20,7 @@
+   .gl-filter-bar input[type="number"] { width: 80px; }
+   .gl-filter-bar select { width: 130px; }
+   .table-scroll { max-height: 520px; overflow-y: auto; }
+-  #bsTable th, #bsTable td { font-size: 11.5px; }
++  #bsTable th, #bsTable td { font-size: 13px; }
+   #bsTable td.num { text-align: right; font-family: monospace; }
+   .bs-row-section td:first-child { font-weight: 700; text-transform: uppercase; color: var(--navy-700, #1b5199); }
+   .bs-row-header td:first-child { font-weight: 700; }
+@@ -31,9 +31,6 @@
+ </head>
+ <body>
+ 
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+   <div class="title-bar">
+@@ -132,5 +129,6 @@
+ </div>
+ 
+ <script src="nbe-balance-sheet.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/nbe-disbursement-by-product.html b/nbe-disbursement-by-product.html
+index 298eaac..f0e9618 100644
+--- a/nbe-disbursement-by-product.html
++++ b/nbe-disbursement-by-product.html
+@@ -140,5 +140,6 @@
+ </div>
+ 
+ <script src="nbe-disbursement-by-product.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/nbe-disbursement-by-sector.html b/nbe-disbursement-by-sector.html
+index da19d1d..f5d8ed0 100644
+--- a/nbe-disbursement-by-sector.html
++++ b/nbe-disbursement-by-sector.html
+@@ -140,5 +140,6 @@
+ </div>
+ 
+ <script src="nbe-disbursement-by-sector.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/nbe-loan-loss-provision.html b/nbe-loan-loss-provision.html
+index 419d3f3..815b370 100644
+--- a/nbe-loan-loss-provision.html
++++ b/nbe-loan-loss-provision.html
+@@ -51,7 +51,7 @@
+   display: inline-block;
+   padding: 2px 8px;
+   border-radius: 99px;
+-  font-size: 10px;
++  font-size: 12px;
+   font-weight: 700;
+ }
+ .cat-current   { background: #e8f8ee; color: #1a7a3c; }
+@@ -142,5 +142,6 @@
+ </div>
+ 
+ <script src="nbe-loan-loss-provision.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/nbe-reports.html b/nbe-reports.html
+index b6d0999..c6c23ad 100644
+--- a/nbe-reports.html
++++ b/nbe-reports.html
+@@ -39,9 +39,9 @@
+ }
+ .nbe-card-body { flex: 1; }
+ .nbe-card-title { font-size: 13px; font-weight: 700; color: var(--text-dark, #0d2a4a); margin-bottom: 3px; }
+-.nbe-card-desc { font-size: 11px; color: var(--text-muted, #667788); line-height: 1.4; }
++.nbe-card-desc { font-size: 12.5px; color: var(--text-muted, #667788); line-height: 1.4; }
+ .nbe-card-badge {
+-  font-size: 9px; font-weight: 700; text-transform: uppercase;
++  font-size: 11px; font-weight: 700; text-transform: uppercase;
+   padding: 2px 6px; border-radius: 3px; margin-left: 6px;
+   background: #fff3e0; color: #b45309;
+ }
+@@ -143,5 +143,6 @@ document.getElementById('systemDate').textContent = new Date().toLocaleDateStrin
+   weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
+ });
+ </script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/nbe-trial-balance.html b/nbe-trial-balance.html
+index 60cdaf9..b4fac07 100644
+--- a/nbe-trial-balance.html
++++ b/nbe-trial-balance.html
+@@ -79,5 +79,6 @@
+ </div>
+ 
+ <script src="nbe-trial-balance.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/repayment-verification.html b/repayment-verification.html
+index b294176..b28a371 100644
+--- a/repayment-verification.html
++++ b/repayment-verification.html
+@@ -82,5 +82,6 @@
+ 
+ <div id="toastNotification" class="toast"></div>
+ <script src="verify-ledger.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/settlement-early-payoff.html b/settlement-early-payoff.html
+index fc19422..1533fb2 100644
+--- a/settlement-early-payoff.html
++++ b/settlement-early-payoff.html
+@@ -8,10 +8,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -216,5 +212,6 @@
+ </div>
+ 
+ <script src="settlement-early-payoff.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/style2.css b/style2.css
+index a219bab..7c71a88 100644
+--- a/style2.css
++++ b/style2.css
+@@ -8,7 +8,7 @@
+ *, *::before, *::after {
+   box-sizing: border-box;
+   font-family: 'Segoe UI', Arial, sans-serif;
+-  font-size: 11px;
++  font-size: 12.5px;
+ }
+ 
+ :root {
+@@ -118,7 +118,7 @@ body {
+   text-shadow: 0 1px 2px rgba(0,0,0,.4);
+ }
+ .title-sub {
+-  font-size: 9.5px;
++  font-size: 11px;
+   color: var(--amber-light);
+   letter-spacing: .2px;
+ }
+@@ -127,7 +127,7 @@ body {
+   display: flex;
+   align-items: center;
+   gap: 14px;
+-  font-size: 10px;
++  font-size: 12px;
+   color: rgba(255,255,255,.8);
+ }
+ .title-date { color: var(--amber-light); font-weight: 600; }
+@@ -241,7 +241,7 @@ body {
+   color: var(--white);
+   padding: 7px 9px;
+   font-weight: 700;
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   text-align: center;
+   letter-spacing: .4px;
+   border-bottom: 3px solid var(--amber);
+@@ -286,7 +286,7 @@ body {
+   border-left: 3px solid var(--amber);
+ }
+ .nav-num {
+-  font-size: 9px;
++  font-size: 11px;
+   font-weight: 800;
+   color: var(--navy-500);
+   background: var(--navy-100);
+@@ -300,7 +300,7 @@ body {
+   background: var(--amber);
+   color: var(--navy-900);
+ }
+-.nav-label { font-size: 10.5px; line-height: 1.3; }
++.nav-label { font-size: 12.5px; line-height: 1.3; }
+ 
+ .sidebar-footer-brand {
+   display: flex;
+@@ -309,7 +309,7 @@ body {
+   padding: 7px 9px;
+   border-top: 1px solid var(--border-light);
+   color: var(--text-muted);
+-  font-size: 9px;
++  font-size: 11px;
+   font-weight: 600;
+   letter-spacing: .3px;
+ }
+@@ -340,7 +340,7 @@ body {
+   padding: 5px 10px;
+   color: var(--white);
+   font-weight: 700;
+-  font-size: 11px;
++  font-size: 12.5px;
+   letter-spacing: .25px;
+   margin-bottom: 8px;
+   border-radius: 2px;
+@@ -355,7 +355,7 @@ body {
+   background: linear-gradient(to right, #1c5a9e, #2e7abf);
+   color: var(--white);
+   font-weight: 700;
+-  font-size: 10px;
++  font-size: 12px;
+   padding: 3px 8px;
+   margin: 8px 0 5px;
+   border-radius: 2px;
+@@ -399,7 +399,7 @@ body {
+   padding-right: 7px;
+   color: var(--navy-800);
+   font-weight: 700;
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   white-space: nowrap;
+   line-height: 1.2;
+   flex-shrink: 0;
+@@ -409,7 +409,7 @@ body {
+   min-width: 148px !important;
+ }
+ .req { color: var(--red); font-weight: 900; margin-left: 1px; }
+-.small-note { font-size: 9.5px; }
++.small-note { font-size: 11px; }
+ .form-spacer { flex-shrink: 0; }
+ 
+ /* ══ Inputs ══════════════════════════════════════════════ */
+@@ -479,7 +479,7 @@ input[type="checkbox"] {
+   cursor: pointer;
+   display: flex;
+   align-items: center;
+-  font-size: 10px;
++  font-size: 12px;
+   color: var(--navy-700);
+   border-radius: 0 2px 2px 0;
+   transition: background var(--transition);
+@@ -491,7 +491,7 @@ input[type="checkbox"] {
+   padding-left: 5px;
+   font-weight: 700;
+   color: var(--navy-800);
+-  font-size: 10px;
++  font-size: 12px;
+   white-space: nowrap;
+ }
+ 
+@@ -522,7 +522,7 @@ input[type="checkbox"] {
+ .lsc-header {
+   color: var(--amber);
+   font-weight: 700;
+-  font-size: 11px;
++  font-size: 12.5px;
+   letter-spacing: .4px;
+   margin-bottom: 7px;
+   padding-bottom: 5px;
+@@ -535,11 +535,11 @@ input[type="checkbox"] {
+   padding: 2px 0;
+ }
+ .lsc-row span {
+-  font-size: 10px;
++  font-size: 12px;
+   color: rgba(255,255,255,.7);
+ }
+ .lsc-row strong {
+-  font-size: 11px;
++  font-size: 12.5px;
+   color: var(--amber-light);
+   font-weight: 700;
+   font-family: 'Courier New', monospace;
+@@ -560,7 +560,7 @@ input[type="checkbox"] {
+   cursor: pointer;
+   background: #d4e5f5;
+   color: var(--text-mid);
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   font-weight: 600;
+   transition: background var(--transition);
+   white-space: nowrap;
+@@ -605,7 +605,7 @@ input[type="checkbox"] {
+   border-bottom: 2px solid var(--border);
+   padding: 4px 7px;
+   font-weight: 700;
+-  font-size: 10px;
++  font-size: 12px;
+   text-align: left;
+   color: var(--navy-800);
+   position: sticky;
+@@ -618,7 +618,7 @@ input[type="checkbox"] {
+   border-right: 1px solid var(--border-light);
+   border-bottom: 1px solid var(--border-light);
+   color: var(--text-dark);
+-  font-size: 10.5px;
++  font-size: 12.5px;
+ }
+ .ledger-grid tbody tr:nth-child(even) td { background: #f5f9fd; }
+ .ledger-grid tbody tr:hover td { background: #e0effd; }
+@@ -642,7 +642,7 @@ input[type="checkbox"] {
+   min-width: 58px;
+   color: var(--text-dark);
+   font-weight: 700;
+-  font-size: 11px;
++  font-size: 12.5px;
+   cursor: pointer;
+   border-radius: 2px;
+   box-shadow: var(--shadow-sm);
+@@ -661,7 +661,7 @@ input[type="checkbox"] {
+   bottom: 4px;
+   left: 10px;
+   color: var(--text-muted);
+-  font-size: 9.5px;
++  font-size: 11px;
+   font-weight: 600;
+   pointer-events: none;
+ }
+@@ -681,7 +681,7 @@ input[type="checkbox"] {
+ }
+ .action-sidebar-header {
+   text-align: center;
+-  font-size: 9.5px;
++  font-size: 11px;
+   font-weight: 700;
+   color: var(--navy-800);
+   letter-spacing: .5px;
+@@ -700,7 +700,7 @@ input[type="checkbox"] {
+   border-bottom: 2px solid #88aac8;
+   color: var(--navy-800);
+   font-weight: 700;
+-  font-size: 11px;
++  font-size: 12.5px;
+   text-align: center;
+   cursor: pointer;
+   border-radius: 3px;
+@@ -761,7 +761,7 @@ input[type="checkbox"] {
+ .sidebar-footer {
+   text-align: center;
+   color: var(--text-muted);
+-  font-size: 8.5px;
++  font-size: 11px;
+   padding-top: 5px;
+   border-top: 1px solid var(--border-light);
+   line-height: 1.4;
+@@ -867,7 +867,7 @@ input[type="checkbox"] {
+   border: none;
+   border-radius: 3px;
+   font-weight: 700;
+-  font-size: 11px;
++  font-size: 12.5px;
+   cursor: pointer;
+ }
+ .modal-search-bar button:hover { background: var(--navy-800); }
+@@ -891,7 +891,7 @@ input[type="checkbox"] {
+   border: 1px solid var(--border);
+   border-radius: 3px;
+   font-weight: 700;
+-  font-size: 11px;
++  font-size: 12.5px;
+   cursor: pointer;
+   background: linear-gradient(to bottom, #f0f6fc, #d8eaf8);
+   color: var(--navy-800);
+@@ -942,7 +942,7 @@ input[type="checkbox"] {
+ .id-field { display: flex; align-items: center; gap: 7px; flex: 1; }
+ .id-field.full { flex: 1 1 100%; }
+ .id-field label {
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   font-weight: 700;
+   color: var(--navy-800);
+   min-width: 96px;
+@@ -956,7 +956,7 @@ input[type="checkbox"] {
+   height: 19px;
+   border: 1px solid var(--border);
+   padding: 1px 6px;
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   border-radius: 2px 0 0 2px;
+   outline: none;
+   background: var(--input-bg);
+@@ -971,7 +971,7 @@ input[type="checkbox"] {
+   border: 1px solid var(--border);
+   border-radius: 2px;
+   padding: 0 4px;
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   background: var(--input-bg);
+   outline: none;
+   color: var(--text-dark);
+@@ -985,7 +985,7 @@ input[type="checkbox"] {
+   background: linear-gradient(to bottom, #eef4fc, #d8e8f5);
+   cursor: pointer;
+   border-radius: 0 2px 2px 0;
+-  font-size: 10px;
++  font-size: 12px;
+   color: var(--navy-700);
+   transition: background var(--transition);
+ }
+@@ -1005,7 +1005,7 @@ input[type="checkbox"] {
+   border: none;
+   border-right: 1px solid var(--border);
+   background: transparent;
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   font-weight: 700;
+   color: var(--text-mid);
+   cursor: pointer;
+@@ -1032,7 +1032,7 @@ input[type="checkbox"] {
+ .form-field { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+ .form-field.full { flex: 1 1 100%; }
+ .form-field label {
+-  font-size: 10.5px;
++  font-size: 12.5px;
+   font-weight: 700;
+   color: var(--navy-800);
+   min-width: 118px;
+@@ -1056,16 +1056,16 @@ input[type="checkbox"] {
+ .form-field .short-input { max-width: 76px; flex: 0 0 76px; }
+ .form-field .id-input-wrap { flex: 1; }
+ 
+-.em-note { font-size: 10px; color: var(--red); padding: 4px 6px 0; font-style: italic; }
++.em-note { font-size: 12px; color: var(--red); padding: 4px 6px 0; font-style: italic; }
+ .emp-type-row { display: flex; gap: 22px; padding: 6px 6px 2px; }
+-.radio-label { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: var(--navy-800); cursor: pointer; }
++.radio-label { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--navy-800); cursor: pointer; }
+ 
+ /* ══ Behind The Scene Panel ═══════════════════════════════ */
+ .bts-section { margin: 10px 0 4px; border-radius: 0 0 2px 2px; overflow: hidden; }
+ .bts-header {
+   background: var(--navy-900);
+   color: var(--amber);
+-  font-size: 9.5px;
++  font-size: 11px;
+   font-weight: 700;
+   padding: 4px 10px;
+   letter-spacing: .5px;
+@@ -1079,14 +1079,14 @@ input[type="checkbox"] {
+   padding: 8px 10px;
+ }
+ .bts-field { display: flex; align-items: center; gap: 6px; }
+-.bts-field label { font-size: 9px; color: rgba(255,255,255,.7); min-width: 78px; text-align: right; white-space: nowrap; flex-shrink: 0; }
++.bts-field label { font-size: 11px; color: rgba(255,255,255,.7); min-width: 78px; text-align: right; white-space: nowrap; flex-shrink: 0; }
+ .bts-field input {
+   flex: 1;
+   height: 18px;
+   border: 1px solid rgba(255,255,255,.25);
+   background: rgba(255,255,255,.08);
+   color: rgba(255,255,255,.92);
+-  font-size: 10px;
++  font-size: 12px;
+   padding: 1px 5px;
+   border-radius: 2px;
+ }
+@@ -1099,7 +1099,7 @@ input[type="checkbox"] {
+   border: 1px solid var(--border);
+   border-radius: 2px;
+   padding: 0 3px;
+-  font-size: 10px;
++  font-size: 12px;
+   background: var(--input-bg);
+   outline: none;
+ }
+@@ -1121,7 +1121,7 @@ input[type="checkbox"] {
+   border: 1px solid var(--border);
+   border-bottom: 2px solid #88aac8;
+   color: var(--navy-800);
+-  font-size: 10px;
++  font-size: 12px;
+   cursor: pointer;
+   border-radius: 3px;
+   transition: background var(--transition);
+@@ -1162,8 +1162,8 @@ input[type="checkbox"] {
+   overflow: hidden;
+ }
+ .disb-modal-body { padding: 14px 16px 6px; }
+-.disb-warning { color: var(--red); font-weight: 700; margin-bottom: 10px; font-size: 11px; }
+-.disb-confirm-table { width: 100%; border-collapse: collapse; font-size: 11px; }
++.disb-warning { color: var(--red); font-weight: 700; margin-bottom: 10px; font-size: 12.5px; }
++.disb-confirm-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+ .disb-confirm-table td { padding: 6px 4px; border-bottom: 1px solid var(--border-light); }
+ .disb-confirm-table td:first-child { color: var(--text-muted); width: 50%; }
+ .disb-modal-footer {
+@@ -1252,3 +1252,164 @@ input[type="checkbox"] {
+ .alert-warning { background: #fff0c0; color: #604000; border-color: #c0a060; }
+ .alert-error { background: #f8d0d0; color: #7a0000; border-color: #c06060; }
+ .panel-hidden { display: none !important; }
++
++
++/* ═══════════════════════════════════════════════════════════
++   v3.0 — Core banking application theme
++   Overrides the layout and look above. Class names are unchanged,
++   so page scripts keep working.
++═══════════════════════════════════════════════════════════ */
++*, *::before, *::after { font-family: inherit; font-size: inherit; }
++:root {
++  --navy-900:#0b1f36; --navy-800:#102a47; --navy-700:#1b4977; --navy-600:#1f5a96; --navy-500:#2b6cb0;
++  --navy-300:#9db8d6; --navy-100:#e6eef7; --navy-50:#f5f7fa;
++  --bg-app:#eef1f5; --bg-form:#fff; --bg-panel:#f5f7fa;
++  --border:#c9d2de; --border-light:#e3e8ef; --input-ro:#f3f5f8;
++  --text-dark:#1a2433; --text-mid:#3d4a5c; --text-muted:#5d6b7e;
++  --red:#b42318; --green:#067647; --radius:6px;
++  --shadow-sm:0 1px 2px rgba(16,24,40,.06); --shadow-md:0 2px 8px rgba(16,24,40,.08); --shadow-lg:0 16px 40px rgba(16,24,40,.22);
++}
++html, body { height:100%; }
++body { display:block; margin:0; padding:0; background:var(--bg-app); color:var(--text-dark);
++  font:13px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans Ethiopic", Arial, sans-serif; }
++h1 { font-size:20px; } h2 { font-size:17px; } h3 { font-size:15px; }
++
++/* shell */
++.window-container { width:100%; max-width:none; height:100vh; margin:0; border:0; border-radius:0; box-shadow:none; }
++.window-controls, .dock-sliver { display:none !important; }
++.window-container.is-minimized { display:flex; }
++.window-container.is-minimized .workspace { display:flex; }
++.title-bar { height:52px; padding:0 16px; background:var(--navy-900); border-bottom:2px solid var(--amber); }
++.header-logo-svg { width:32px; height:32px; box-shadow:none; }
++.title-main { font-size:14px; font-weight:600; text-shadow:none; }
++.title-sub { font-size:12px; color:#b9c8da; }
++.title-meta { font-size:12px; gap:16px; }
++.title-date { color:#dbe4ee; font-weight:500; }
++.workspace { padding:0; gap:0; min-height:0; flex:1; background:var(--bg-app); }
++.main-content { border:0; border-radius:0; box-shadow:none; background:var(--bg-app); padding:16px 20px 36px; min-width:0; min-height:0; }
++.module-view.active { background:#fff; border:1px solid var(--border-light); border-radius:8px; padding:16px; box-shadow:var(--shadow-sm); }
++
++/* navigation */
++.sidebar { width:248px; min-width:248px; background:#fff; border:0; border-right:1px solid var(--border-light); border-radius:0; box-shadow:none; }
++.cbs-nav { overflow-y:auto; flex:1; padding:8px 0 16px; }
++.cbs-nav a { display:flex; gap:10px; align-items:baseline; padding:7px 14px; color:var(--text-mid); text-decoration:none; border-left:3px solid transparent; }
++.cbs-nav a:hover { background:var(--navy-50); color:var(--navy-900); }
++.cbs-nav a[aria-current="page"] { background:var(--navy-100); border-left-color:var(--navy-600); color:var(--navy-900); font-weight:600; }
++.cbs-nav .code { width:28px; flex-shrink:0; font-size:11px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
++.cbs-nav h4 { margin:16px 0 4px; padding:0 17px; font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:#8290a3; }
++.cbs-menu-btn { display:none; background:none; border:1px solid rgba(255,255,255,.3); color:#fff; border-radius:4px; padding:4px 10px; margin-right:10px; cursor:pointer; }
++
++/* headings */
++.context-badge-bar { background:none; border:0; border-bottom:1px solid var(--border-light); border-radius:0; color:var(--navy-900); font-size:17px; font-weight:600; padding:0 0 12px; margin-bottom:14px; }
++.badge-icon, .btn-icon { display:none; }
++.card-header-banner { background:none; color:var(--navy-800); font-size:12px; text-transform:uppercase; letter-spacing:.06em; padding:0 0 6px; margin:18px 0 10px; border:0; border-bottom:1px solid var(--border); border-radius:0; }
++.section-divider { border-top:1px solid var(--border-light); margin:10px 0; }
++
++/* forms */
++.grid-two-column { column-gap:28px; }
++.form-row { margin-bottom:8px; min-height:32px; }
++.form-row label { width:160px; min-width:160px; }
++.shifted-label { width:172px !important; min-width:172px !important; }
++.form-row label, .form-field label, .id-field label, .radio-label { font-size:12.5px; font-weight:500; color:var(--text-mid); }
++.form-row label, .form-field label, .id-field label { white-space:normal; }
++.form-field label, .id-field label { min-width:132px; }
++.field-pair-row, .id-row { gap:24px; margin-bottom:8px; }
++input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="tel"], input[type="password"], input[type="search"],
++select, .id-input, .id-select, .date-dropdowns .inline-sel, .modal-search-bar input {
++  height:32px; padding:4px 10px; font-size:13px; border:1px solid var(--border); border-radius:var(--radius); background-color:#fff; color:var(--text-dark); }
++textarea { font-size:13px; border-radius:var(--radius); padding:6px 10px; }
++input:focus, select:focus, textarea:focus { outline:none; border-color:var(--navy-500); box-shadow:0 0 0 3px rgba(43,108,176,.18); }
++input[readonly], input[disabled], select:disabled, textarea:disabled { background-color:var(--input-ro); color:var(--text-muted); border-color:var(--border-light); }
++.input-group input, .id-input-wrap .id-input:not(.wide) { border-radius:var(--radius) 0 0 var(--radius); min-width:0; }
++.search-btn, .lookup-btn { height:32px; width:34px; justify-content:center; font-size:0; border:1px solid var(--border); border-left:0; border-radius:0 var(--radius) var(--radius) 0;
++  background:var(--navy-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b4977' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") center/15px no-repeat; }
++.search-btn:hover, .lookup-btn:hover { background-color:var(--navy-100); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b1f36' stroke-width='2.2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E"); }
++.identity-bar { border-color:var(--border-light); background:var(--navy-50); padding:12px 14px; box-shadow:none; }
++
++/* tabs */
++.tab-bar, .tab-interface-strip { background:none; border:0; border-bottom:1px solid var(--border); border-radius:0; }
++.tab, .sub-tab { background:none; border:0; border-bottom:2px solid transparent; padding:8px 14px; font-size:12.5px; font-weight:600; color:var(--text-muted); margin:0; }
++.tab:hover, .sub-tab:hover { background:var(--navy-50); color:var(--navy-900); }
++.tab.active, .sub-tab.active { background:none; border:0; border-bottom:2px solid var(--navy-600); color:var(--navy-900); margin:0; }
++.tab-panels, .tab-container-body { border:0; padding:4px 0; }
++.tab-panel { padding:12px 0; }
++
++/* tables */
++.grid-container { border-color:var(--border-light); border-radius:var(--radius); }
++.ledger-grid { font-variant-numeric:tabular-nums; }
++.ledger-grid thead th { background:var(--navy-50); border-right:0; border-bottom:1px solid var(--border); padding:8px 10px; font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--text-muted); }
++.ledger-grid tbody td { border-right:0; border-bottom:1px solid var(--border-light); padding:7px 10px; font-size:12.5px; }
++.ledger-grid tbody tr:nth-child(even) td { background:none; }
++.ledger-grid tbody tr:hover td { background:var(--navy-50); }
++.ledger-grid tbody tr.selected-row td { background:var(--navy-100) !important; }
++
++/* buttons */
++.action-btn, .action-btn-inline, .modal-btn, .arrow-btn, .modal-search-bar button, .inline-util-btn {
++  height:auto; min-height:32px; padding:6px 14px; background:#fff; border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-sm); color:var(--navy-900); font-size:12.5px; font-weight:600; }
++.action-btn:hover, .action-btn-inline:hover, .modal-btn:hover, .arrow-btn:hover, .inline-util-btn:hover { background:var(--navy-50); border-color:var(--navy-500); color:var(--navy-900); }
++.btn-save, .modal-btn.primary, .modal-search-bar button { background:var(--navy-600) !important; border-color:var(--navy-600) !important; color:#fff !important; }
++.btn-save:hover, .modal-btn.primary:hover, .modal-search-bar button:hover { background:var(--navy-700) !important; }
++.btn-delete, .btn-delete:hover { background:#fff !important; border-color:#f0b4ae !important; color:var(--red) !important; }
++.btn-delete:hover { background:#fef3f2 !important; }
++.btn-print, .btn-print:hover { background:#fff !important; border-color:var(--border) !important; color:var(--navy-900) !important; }
++button:focus-visible, a:focus-visible { outline:2px solid var(--navy-500); outline-offset:2px; }
++.action-sidebar { width:156px; min-width:156px; gap:8px; padding:16px 12px; background:#fff; border:0; border-left:1px solid var(--border-light); border-radius:0; box-shadow:none; overflow-y:auto; }
++.action-sidebar-header { text-align:left; font-size:11px; color:#8290a3; border-bottom:1px solid var(--border-light); padding-bottom:6px; }
++
++/* summary, modals, messages */
++.loan-summary-card { background:var(--navy-50); border:1px solid var(--border-light); border-left:3px solid var(--navy-600); box-shadow:none; padding:12px 16px; }
++.lsc-header { color:var(--navy-900); border-bottom-color:var(--border-light); font-size:12.5px; }
++.lsc-row span { color:var(--text-muted); font-size:12px; }
++.lsc-row strong { color:var(--navy-900); font-family:inherit; font-variant-numeric:tabular-nums; font-size:13px; }
++.modal-box, .disb-modal-window { border:0; border-radius:10px; }
++.modal-header { background:var(--navy-900); padding:12px 16px; }
++.toast { border-radius:8px; white-space:normal; }
++
++@media (max-width:1100px) {
++  .grid-two-column { grid-template-columns:1fr; }
++  .action-sidebar { width:120px; min-width:120px; padding:12px 8px; }
++}
++@media (max-width:860px) {
++  .cbs-menu-btn { display:block; }
++  .sidebar { display:none; position:fixed; z-index:700; top:52px; bottom:0; left:0; box-shadow:var(--shadow-lg); }
++  .sidebar.open { display:flex; }
++  .workspace { flex-direction:column; overflow-y:auto; }
++  .main-content { flex:none; overflow:visible; padding:10px; }
++  .action-sidebar { width:auto; flex-direction:row; flex-wrap:wrap; border-left:0; border-top:1px solid var(--border-light); order:-1; }
++  .action-sidebar > * { width:auto; }
++  .action-sidebar-header, .sidebar-spacer, .sidebar-footer { display:none; }
++  .field-pair-row, .id-row { flex-direction:column; align-items:stretch; gap:8px; }
++  .title-date { display:none; }
++}
++@media print {
++  body { background:#fff; }
++  .window-container { height:auto; }
++  .title-bar, .sidebar, .action-sidebar { display:none !important; }
++  .main-content { overflow:visible; }
++  .module-view.active { border:0; box-shadow:none; padding:0; }
++}
++
++/* Keep two-column forms inside narrow screens */
++.grid-two-column { grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); }
++.sub-column, .form-row > *, .input-group input, .form-field > * { min-width:0; }
++.form-row > label, .form-field > label { flex-shrink:0; }
++.form-row > label { min-width:160px; }
++.form-row > label.shifted-label { min-width:172px; }
++.sub-footer-token { background:var(--bg-app); padding:2px 6px; }
++@media (max-width:1400px) { .grid-two-column { grid-template-columns:minmax(0,1fr); } }
++@media (max-width:860px) {
++  .grid-two-column { grid-template-columns:minmax(0,1fr); }
++  .form-row > label, .form-row > label.shifted-label { width:120px !important; min-width:120px !important; white-space:normal; }
++}
++
++/* Let search rows wrap instead of clipping */
++.ledger-identity-bar { flex-wrap:wrap; }
++.id-field, .id-input-wrap, .id-input, .id-select { min-width:0; }
++.date-dropdowns { min-width:0; flex-wrap:wrap; }
++@media (max-width:860px) {
++  .form-field { flex-wrap:wrap; }
++  .id-field { flex-wrap:wrap; }
++  .ledger-tab-bar, .ltab-actions { flex-wrap:wrap; }
++}
++.bts-grid { grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
++.bts-field, .bts-field input { min-width:0; }
+diff --git a/system-file-directory.html b/system-file-directory.html
+index 8533498..33fee61 100644
+--- a/system-file-directory.html
++++ b/system-file-directory.html
+@@ -90,5 +90,6 @@
+ 
+ <script src="modules-registry.js"></script>
+ <script src="system-file-directory.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>
+diff --git a/teller-cash-vault-control.html b/teller-cash-vault-control.html
+index b3b5e2c..ff7df50 100644
+--- a/teller-cash-vault-control.html
++++ b/teller-cash-vault-control.html
+@@ -8,10 +8,6 @@
+ </head>
+ <body>
+ 
+-<!-- Live dashboard shown behind this window as the desktop backdrop -->
+-<div class="desktop-backdrop">
+-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
+-</div>
+ 
+ <div class="window-container">
+ 
+@@ -150,7 +146,7 @@
+               <div class="form-row"><label>Created By</label><input type="text" id="txCreatedBy" class="width-full"/></div>
+             </div>
+             <div class="sub-column">
+-              <div class="card-header-banner" style="font-size:11px;">Denomination Breakdown (ETB)</div>
++              <div class="card-header-banner" style="font-size:12.5px;">Denomination Breakdown (ETB)</div>
+               <div class="form-row"><label class="shifted-label">× 1,000</label><input type="number" id="denom1000" class="text-right width-full" value="0" min="0"/></div>
+               <div class="form-row"><label class="shifted-label">× 500</label><input type="number" id="denom500"  class="text-right width-full" value="0" min="0"/></div>
+               <div class="form-row"><label class="shifted-label">× 200</label><input type="number" id="denom200"  class="text-right width-full" value="0" min="0"/></div>
+@@ -203,5 +199,6 @@
+ </div>
+ 
+ <script src="teller-cash-vault-control.js"></script>
++<script src="cbs-shell.js"></script>
+ </body>
+ </html>

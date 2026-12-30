@@ -18,7 +18,7 @@
   flex-shrink: 0;
 }
 .rpc-field { display: flex; flex-direction: column; gap: 4px; }
-.rpc-field label { font-size: 11px; font-weight: 500; color: var(--text-mid, #334455); text-transform: uppercase; letter-spacing: .04em; }
+.rpc-field label { font-size: 12.5px; font-weight: 500; color: var(--text-mid, #334455); text-transform: uppercase; letter-spacing: .04em; }
 .rpc-field input, .rpc-field select {
   height: 30px; padding: 0 8px;
   border: 0.5px solid var(--border, #8ab0d0);
@@ -41,11 +41,11 @@
   border-radius: 8px; padding: 12px 16px; flex-shrink: 0;
 }
 .rpc-summary-left { display: flex; flex-direction: column; gap: 3px; min-width: 180px; }
-.rpc-badge { font-size: 9px; font-weight: 700; color: #e69c24; letter-spacing: .12em; text-transform: uppercase; }
+.rpc-badge { font-size: 11px; font-weight: 700; color: #e69c24; letter-spacing: .12em; text-transform: uppercase; }
 .rpc-acct-no { font-size: 18px; font-weight: 700; color: #fff; font-family: var(--font-mono, monospace); letter-spacing: .05em; }
 .rpc-borrower { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 2px; }
 .rpc-summary-right { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-items: center; }
-.rpc-meta-label { font-size: 9px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
+.rpc-meta-label { font-size: 11px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
 .rpc-meta-value { font-size: 12px; color: #fff; font-weight: 500; margin-top: 2px; }
 .rpc-meta-value.warn { color: #fcd34d; }
 .rpc-meta-value.danger { color: #fca5a5; }
@@ -68,7 +68,7 @@
 .grid-two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
 .lpf { display: flex; flex-direction: column; gap: 3px; }
 .lpf.full { grid-column: 1 / -1; }
-.lpf label { font-size: 10px; font-weight: 500; color: var(--text-mid, #334455); text-transform: uppercase; letter-spacing: .04em; }
+.lpf label { font-size: 12px; font-weight: 500; color: var(--text-mid, #334455); text-transform: uppercase; letter-spacing: .04em; }
 .lpf input, .lpf select {
   height: 30px; padding: 0 8px;
   border: 0.5px solid var(--border, #8ab0d0);
@@ -76,29 +76,29 @@
   font-size: 13px; background: var(--input-bg, #fff); color: var(--text-dark, #0d2a4a);
 }
 .lpf.checkbox { flex-direction: row; align-items: center; gap: 6px; }
-.lpf.checkbox label { text-transform: none; font-size: 11px; letter-spacing: 0; cursor: pointer; }
+.lpf.checkbox label { text-transform: none; font-size: 12.5px; letter-spacing: 0; cursor: pointer; }
 
 /* Hierarchy breakdown table */
 .hier-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
 .hier-table td, .hier-table th { padding: 7px 8px; border-bottom: 0.5px solid var(--border-light, #c5daf0); }
-.hier-table th { text-align: left; font-size: 10px; text-transform: uppercase; color: var(--text-muted, #667788); letter-spacing: .04em; }
+.hier-table th { text-align: left; font-size: 12px; text-transform: uppercase; color: var(--text-muted, #667788); letter-spacing: .04em; }
 .hier-table td.r, .hier-table th.r { text-align: right; font-family: var(--font-mono, monospace); }
 .hier-step-num {
   display: inline-flex; align-items: center; justify-content: center;
   width: 18px; height: 18px; border-radius: 50%;
   background: var(--navy-100, #ddeaf7); color: var(--navy-800, #0d3460);
-  font-size: 10px; font-weight: 700; margin-right: 6px;
+  font-size: 12px; font-weight: 700; margin-right: 6px;
 }
 .hier-table tr.hier-total td { font-weight: 700; border-top: 1px solid var(--border, #8ab0d0); border-bottom: none; }
 .hier-table tr.hier-excess td { color: #b45309; font-style: italic; }
 .hier-table tr.hier-zero td { color: var(--text-muted, #667788); }
 
 .audit-note {
-  font-size: 11px; color: #92400e; background: #fffbeb; border: 0.5px solid #fde68a;
+  font-size: 12.5px; color: #92400e; background: #fffbeb; border: 0.5px solid #fde68a;
   border-radius: 4px; padding: 6px 10px; margin: 10px 0 0;
 }
 .penalty-note {
-  font-size: 11px; color: var(--navy-800,#0d3460); background: var(--navy-50,#eef4fb);
+  font-size: 12.5px; color: var(--navy-800,#0d3460); background: var(--navy-50,#eef4fb);
   border: 0.5px solid var(--border,#8ab0d0); border-radius: 4px; padding: 6px 10px; margin-top: 8px;
 }
 
@@ -117,10 +117,6 @@
 </head>
 <body>
 
-<!-- Live dashboard shown behind this window as the desktop backdrop -->
-<div class="desktop-backdrop">
-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
-</div>
 
 <div class="window-container">
 
@@ -314,6 +310,7 @@
 
 <script src="loan-status-guard.js"></script>
 <script src="loan-repayment-collection.js"></script>
+<script src="cbs-shell.js"></script>
 </body>
 </html>
 

@@ -27,7 +27,7 @@
   flex-shrink: 0;
 }
 .ledger-id-field { display: flex; flex-direction: column; gap: 4px; }
-.ledger-id-field label { font-size: 11px; font-weight: 500; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .04em; }
+.ledger-id-field label { font-size: 12.5px; font-weight: 500; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .04em; }
 .ledger-id-field input, .ledger-id-field select {
   height: 30px;
   padding: 0 8px;
@@ -90,15 +90,15 @@
   flex-shrink: 0;
 }
 .acct-card-left { display: flex; flex-direction: column; gap: 3px; min-width: 180px; }
-.acct-badge { font-size: 9px; font-weight: 700; color: #e69c24; letter-spacing: .12em; text-transform: uppercase; }
+.acct-badge { font-size: 11px; font-weight: 700; color: #e69c24; letter-spacing: .12em; text-transform: uppercase; }
 .acct-number { font-size: 18px; font-weight: 700; color: #fff; font-family: var(--font-mono, monospace); letter-spacing: .06em; }
 .acct-borrower { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 2px; }
 .acct-card-right { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; align-items: center; }
 .acct-meta { display: flex; flex-direction: column; gap: 2px; }
-.acct-meta-label { font-size: 9px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
+.acct-meta-label { font-size: 11px; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .06em; }
 .acct-meta-value { font-size: 12px; color: #fff; font-weight: 500; }
 .status-pill {
-  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
+  font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 99px;
   background: rgba(255,255,255,.15); color: #fff;
 }
 .status-pill.performing { background: #16a34a22; color: #86efac; border: 1px solid #16a34a66; }
@@ -120,7 +120,7 @@
   padding: 8px 12px;
   display: flex; flex-direction: column; gap: 2px;
 }
-.kpi-tile-label { font-size: 10px; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .05em; }
+.kpi-tile-label { font-size: 12px; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .05em; }
 .kpi-tile-value { font-size: 15px; font-weight: 600; color: var(--color-text-primary, #111); font-family: var(--font-mono, monospace); }
 .kpi-tile-value.orange { color: #b45309; }
 .kpi-tile-value.red    { color: #dc2626; }
@@ -150,7 +150,7 @@
 .ltab:hover:not(.active) { color: var(--color-text-primary, #111); background: var(--color-background-secondary, #f5f6f8); }
 .ltab-actions { margin-left: auto; display: flex; gap: 6px; padding-right: 4px; }
 .btn-export, .btn-print-rpt {
-  font-size: 11px; padding: 4px 10px;
+  font-size: 12.5px; padding: 4px 10px;
   border-radius: var(--border-radius-sm, 4px);
   cursor: pointer; border: 0.5px solid var(--color-border-secondary, #c8ccd4);
   background: var(--color-background-primary, #fff);
@@ -170,9 +170,9 @@
   flex-shrink: 0;
 }
 .rpt-title { font-size: 13px; font-weight: 600; color: var(--color-text-primary, #111); }
-.rpt-sub   { font-size: 11px; color: var(--color-text-secondary, #666); margin-top: 2px; }
+.rpt-sub   { font-size: 12.5px; color: var(--color-text-secondary, #666); margin-top: 2px; }
 .rpt-legend { display: flex; gap: 12px; align-items: center; }
-.leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--color-text-secondary, #666); }
+.leg { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--color-text-secondary, #666); }
 .leg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .leg-dot.green  { background: #16a34a; }
 .leg-dot.red    { background: #dc2626; }
@@ -180,7 +180,7 @@
 
 /* ── Audit notice ───────────────────────────────────── */
 .audit-note {
-  font-size: 11px; color: #92400e;
+  font-size: 12.5px; color: #92400e;
   background: #fffbeb; border: 0.5px solid #fde68a;
   border-radius: var(--border-radius-sm, 4px);
   padding: 6px 10px; margin: 0 0 6px;
@@ -191,14 +191,14 @@
 .tbl-wrap { overflow: auto; flex: 1; }
 .rpt-table {
   width: 100%; border-collapse: collapse;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 .rpt-table th {
   position: sticky; top: 0; z-index: 2;
   background: var(--color-background-secondary, #f5f6f8);
   border-bottom: 1px solid var(--color-border-secondary, #c8ccd4);
   padding: 6px 8px;
-  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
   letter-spacing: .04em; color: var(--color-text-secondary, #666);
   white-space: nowrap;
 }
@@ -222,7 +222,7 @@
 }
 .ref-code {
   font-family: var(--font-mono, monospace);
-  font-size: 10.5px;
+  font-size: 12.5px;
   background: var(--color-background-secondary, #f5f6f8);
   padding: 1px 5px; border-radius: 3px;
 }
@@ -254,7 +254,7 @@
 }
 .loan-params-panel.visible { display: flex; }
 .lpf { display: flex; flex-direction: column; gap: 3px; min-width: 110px; }
-.lpf label { font-size: 10px; font-weight: 500; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .04em; }
+.lpf label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary, #666); text-transform: uppercase; letter-spacing: .04em; }
 .lpf input, .lpf select {
   height: 28px; padding: 0 7px;
   border: 0.5px solid var(--color-border-secondary, #c8ccd4);
@@ -274,10 +274,6 @@
 </head>
 <body>
 
-<!-- Live dashboard shown behind this window as the desktop backdrop -->
-<div class="desktop-backdrop">
-  <iframe src="indexll.html" title="AVMF Dashboard"></iframe>
-</div>
 
 <div class="window-container">
 
@@ -413,10 +409,10 @@
               <input type="number" id="lrInitialAccrued" value="0" step="0.01"/>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;justify-content:flex-end;">
-              <label style="font-size:10px;display:flex;gap:5px;align-items:center;cursor:pointer;">
+              <label style="font-size:12px;display:flex;gap:5px;align-items:center;cursor:pointer;">
                 <input type="checkbox" id="lrIncludeFee" checked/> Include Processing Fee (ETB 1,000)
               </label>
-              <label style="font-size:10px;display:flex;gap:5px;align-items:center;cursor:pointer;">
+              <label style="font-size:12px;display:flex;gap:5px;align-items:center;cursor:pointer;">
                 <input type="checkbox" id="lrSimulateLate" checked/> Simulate Late Payment (Inst. 1)
               </label>
             </div>
@@ -625,5 +621,6 @@
 </div>
 
 <script src="ledger-report.js"></script>
+<script src="cbs-shell.js"></script>
 </body>
 </html>
