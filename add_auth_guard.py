@@ -13,7 +13,8 @@ the page's own code. Safe to run again: pages that already have it are left alon
 import glob, os, re, sys
 
 TAG = '<script src="auth-guard.js"></script>'
-SKIP = {'login.html', 'login22.html', 'login-cbs.html'}
+SKIP = {'login.html', 'login22.html', 'login-cbs.html',
+        'index.html', 'index2.html', 'index22.html'}   # index*: public loan forms used by customers
 
 def main():
     mode = 'patch'

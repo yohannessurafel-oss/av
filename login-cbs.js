@@ -6,13 +6,16 @@
   var DEFAULT_PAGE = 'indexll.html';
   var SESSION_KEY = 'avmf_session', STAFF_KEY = 'avmf_staff_id', STAFF_INFO_KEY = 'avmf_staff_info', ACTIVITY_KEY = 'avmf_last_activity';
   var MIN_PASSWORD = 10;
+  // Supabase needs an email behind every login. Staff type only their Staff ID; this part is added here.
+  var STAFF_DOMAIN = 'staff.avmf.local';
+  function loginName(v) { v = v.trim(); return v.indexOf('@') === -1 ? v.toLowerCase() + '@' + STAFF_DOMAIN : v; }
 
   var $ = function (id) { return document.getElementById(id); };
   var params = new URLSearchParams(location.search);
 
   function nowSec() { return Math.floor(Date.now() / 1000); }
   function setMsg(text, kind) { var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (text ? ' ' + (kind || 'err') : ''); }
-  function show(which) { ['signInForm', 'forgotForm', 'resetForm'].forEach(function (f) { $(f).classList.toggle('hide', f !== which); }); }
+  function show(which) { ['signInForm', 'resetForm'].forEach(function (f) { $(f).classList.toggle('hide', f !== which); }); }
   function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? 'Please wait…' : label; }
 
   // Only ever go to another page of this site, never to an address from the URL
@@ -56,10 +59,10 @@
     e.preventDefault();
     var btn = $('btnSignIn'); setMsg('');
     busy(btn, true, 'Sign in');
-    api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }) })
+    api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: loginName($('email').value), password: $('password').value }) })
       .then(function (r) {
         if (r.status === 429) throw new Error('Too many attempts. Wait a few minutes and try again.');
-        if (!r.ok) throw new Error('Incorrect email or password.');
+        if (!r.ok) throw new Error('Incorrect Staff ID or password.');
         return r.json();
       })
       .then(function (d) {
@@ -82,19 +85,6 @@
       })
       .catch(function (err) { clearLocal(); $('password').value = ''; setMsg(err.message || 'Sign-in failed.'); })
       .then(function () { setTimeout(function () { busy(btn, false, 'Sign in'); }, 1200); });   // brief pause slows down guessing
-  });
-
-  /* ── Forgot password ──────────────────────────────────── */
-  $('linkForgot').addEventListener('click', function (e) { e.preventDefault(); setMsg(''); $('forgotEmail').value = $('email').value; show('forgotForm'); });
-  $('linkBack1').addEventListener('click', function (e) { e.preventDefault(); setMsg(''); show('signInForm'); });
-  $('forgotForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var btn = $('btnForgot'); busy(btn, true, 'Send reset link');
-    var redirect = encodeURIComponent(location.origin + location.pathname);
-    api('/auth/v1/recover?redirect_to=' + redirect, { method: 'POST', body: JSON.stringify({ email: $('forgotEmail').value.trim() }) })
-      .then(function () { setMsg('If that email belongs to a staff login, a reset link has been sent. Check your inbox.', 'ok'); })
-      .catch(function () { setMsg('Could not send the email. Check your connection and try again.'); })
-      .then(function () { setTimeout(function () { busy(btn, false, 'Send reset link'); }, 1500); });
   });
 
   /* ── Set a new password ───────────────────────────────── */

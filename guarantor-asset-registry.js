@@ -189,13 +189,8 @@ async function lookupApplication() {
 
   try {
     let appRows = await sbFetch(
-      `loanapplications?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
+      `loanmasterrecords?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
     );
-    if (!appRows || !appRows[0]) {
-      appRows = await sbFetch(
-        `loanmasterrecords?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
-      );
-    }
     if (!appRows || !appRows[0]) { toast(`Application "${appId}" not found.`, 'warning'); return; }
 
     const app = appRows[0];

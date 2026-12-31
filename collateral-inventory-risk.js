@@ -208,13 +208,8 @@ async function lookupApplication() {
 
   try {
     let appRows = await sbFetch(
-      `loanapplications?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
+      `loanmasterrecords?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
     );
-    if (!appRows || !appRows[0]) {
-      appRows = await sbFetch(
-        `loanmasterrecords?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
-      );
-    }
     if (!appRows || !appRows[0]) {
       toast(`Application "${appId}" not found.`, 'warning');
       document.getElementById('collateralApplicationId')?.classList.add('input-invalid');
@@ -302,13 +297,8 @@ async function saveRecord() {
     if (sb) sb.textContent = 'Verifying application…';
     try {
       let appCheck = await sbFetch(
-        `loanapplications?application_id=eq.${encodeURIComponent(rec.application_id)}&select=application_id&limit=1`
+        `loanmasterrecords?application_id=eq.${encodeURIComponent(rec.application_id)}&select=application_id&limit=1`
       );
-      if (!appCheck || !appCheck[0]) {
-        appCheck = await sbFetch(
-          `loanmasterrecords?application_id=eq.${encodeURIComponent(rec.application_id)}&select=application_id&limit=1`
-        );
-      }
       if (!appCheck || !appCheck[0]) {
         toast(`Application "${rec.application_id}" not found — cannot link collateral to it.`, 'error');
         document.getElementById('collateralApplicationId')?.focus();

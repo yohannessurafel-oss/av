@@ -36,20 +36,12 @@
   <div id="msg" class="msg" role="alert"></div>
 
   <form id="signInForm" autocomplete="on">
-    <label for="email">Email</label>
-    <input type="email" id="email" name="email" autocomplete="username" required autofocus/>
+    <label for="email">Staff ID</label>
+    <input type="text" id="email" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. AVMF0001" required autofocus/>
     <label for="password">Password</label>
     <input type="password" id="password" name="password" autocomplete="current-password" required/>
     <button class="primary" id="btnSignIn" type="submit">Sign in</button>
-    <div class="links"><a href="#" id="linkForgot">Forgot your password?</a></div>
-  </form>
-
-  <form id="forgotForm" class="hide" autocomplete="on">
-    <p style="font-size:12px;color:#475569;margin:0 0 4px;">Enter your work email. If it belongs to a staff login, a link to set a new password is sent to it.</p>
-    <label for="forgotEmail">Email</label>
-    <input type="email" id="forgotEmail" autocomplete="username" required/>
-    <button class="primary" id="btnForgot" type="submit">Send reset link</button>
-    <div class="links"><a href="#" id="linkBack1">Back to sign in</a></div>
+    <div class="links">Forgot your password? Ask the system administrator.</div>
   </form>
 
   <form id="resetForm" class="hide" autocomplete="off">

@@ -408,18 +408,24 @@
             <div class="adm-actions"><button class="secondary" id="btnSigninRequire">Require sign-in</button></div>
           </div>
           <div class="adm-note">
-            Sign-in: create each person's login in Supabase (Authentication &gt; Users &gt; Add user), then choose it under "Login user" below.
+            Sign-in is by Staff ID and password. 1) Find the person among your registered clients below. 2) In Supabase (Authentication &gt; Users &gt; Add user &gt; Create new user)
+            create the login shown under the Staff ID, tick "Auto Confirm User" and set a password of at least 10 characters. 3) Press the Staff tab again, choose it under "Login user" and save.
             Once a login is linked, the database records that person as the one acting, whatever is typed on the screen.
             Link at least one staff member with the role <strong>Admin</strong> before requiring sign-in.
           </div>
+          <div class="adm-form-bar">
+            <div class="adm-field"><label>Find a registered client (name or Client ID)</label><input type="text" id="staffClientQuery" style="min-width:280px;"/></div>
+            <div class="adm-actions"><button type="button" class="secondary" id="btnStaffClientFind">Search</button></div>
+            <div class="adm-field"><label>Matching clients</label><select id="staffClientPick" style="min-width:300px;"><option value="">(search first)</option></select></div>
+          </div>
           <div class="table-scroll">
             <table class="ledger-grid adm-grid" id="staffTable">
-              <thead><tr><th>Staff ID</th><th>Name</th><th>Branch</th><th>Role</th><th>Admin</th><th>Login (email)</th><th>Status</th><th></th></tr></thead>
+              <thead><tr><th>Staff ID</th><th>Name</th><th>Branch</th><th>Role</th><th>Admin</th><th>Sign-in ID</th><th>Status</th><th></th></tr></thead>
               <tbody><tr><td colspan="7" class="text-center gray-text italic">Loading…</td></tr></tbody>
             </table>
           </div>
           <div class="adm-form-bar">
-            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:12.5px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/></div>
+            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:12.5px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/><div class="gray-text" id="staffLoginHint" style="font-size:12px;"></div></div>
             <div class="adm-field"><label>Full name</label><input type="text" id="staffName" style="min-width:240px;"/></div>
             <div class="adm-field"><label>Branch</label><select id="staffBranch" style="min-width:180px;"><option value="">(none)</option></select></div>
             <div class="adm-field"><label>Role (for a new staff member)</label><select id="staffRole" style="min-width:300px;"><option value="">(none)</option></select></div>

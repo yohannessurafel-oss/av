@@ -1056,6 +1056,14 @@ document.querySelector('.adm-tab[data-tab="nbe"]')?.addEventListener('click', lo
    STAFF REGISTRY  (needs avmf_staff_registry.sql)
    ═══════════════════════════════════════════════════════════ */
 let _staff = { list: [], enforce: false, active: 0, unlinked: [] };
+const STAFF_DOMAIN = 'staff.avmf.local';   // must match login-cbs.js
+const admSignInId = email => String(email || '').endsWith('@' + STAFF_DOMAIN) ? email.split('@')[0].toUpperCase() : email;
+let _staffClient = null;                  // registered client chosen for the new staff member
+
+function admLoginHint() {
+  const code = document.getElementById('staffCode').value.trim();
+  document.getElementById('staffLoginHint').textContent = code ? `Supabase login: ${code.toLowerCase()}@${STAFF_DOMAIN}` : '';
+}
 
 async function loadStaff() {
   const tb = document.querySelector('#staffTable tbody');
@@ -1077,7 +1085,7 @@ async function loadStaff() {
         <td><code>${admEsc(p.staff_code)}</code></td><td>${admEsc(p.full_name)}</td><td>${admEsc(p.branch_id || '')}</td>
         <td>${admEsc(p.role || '')}${p.role_code ? ` <span class="gray-text">(${admEsc(p.role_code)})</span>` : ''}${p.role_since ? `<div class="gray-text" style="font-size:11px;">since ${admEsc(p.role_since)}</div>` : ''}</td>
         <td>${p.is_admin ? '<strong style="color:#1b5199;">✓ Admin</strong>' : '<span class="gray-text">—</span>'}</td>
-        <td>${p.auth_user_id ? admEsc(p.login_email || '✓') : '<span class="gray-text">—</span>'}</td>
+        <td>${p.auth_user_id ? admEsc(admSignInId(p.login_email) || '✓') : '<span class="gray-text">—</span>'}</td>
         <td>${p.is_active ? '<span style="color:#1a7a3c;">Active</span>' : '<span class="gray-text">Inactive</span>'}</td>
         <td style="white-space:nowrap;"><button class="secondary" data-edit="${admEsc(p.staff_code)}" style="padding:2px 8px;">Edit</button>
           ${_staff.rolesInstalled ? `<button class="secondary" data-role="${admEsc(p.staff_code)}" style="padding:2px 8px;">Change role</button>
@@ -1121,6 +1129,8 @@ function admEditStaff(code) {
   document.getElementById('staffRole').title = 'Use Change role on the staff row';
   document.getElementById('staffActive').checked = !!p.is_active;
   admFillLoginSelect(p.auth_user_id, p.full_name);
+  _staffClient = null;
+  admLoginHint();
 }
 function admClearStaff() {
   ['staffCode', 'staffName', 'staffRole'].forEach(i => { document.getElementById(i).value = ''; });
@@ -1129,6 +1139,8 @@ function admClearStaff() {
   document.getElementById('staffBranch').value = '';
   document.getElementById('staffActive').checked = true;
   admFillLoginSelect(null);
+  _staffClient = null;
+  admLoginHint();
 }
 
 document.getElementById('staffLogin')?.addEventListener('change', e => {
@@ -1139,6 +1151,31 @@ document.getElementById('staffSuggest')?.addEventListener('click', e => {
   e.preventDefault();
   const nums = _staff.list.map(p => /^AVMF(\d+)$/i.exec(p.staff_code)).filter(Boolean).map(m => parseInt(m[1], 10));
   document.getElementById('staffCode').value = 'AVMF' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(4, '0');
+  admLoginHint();
+});
+document.getElementById('staffCode')?.addEventListener('input', admLoginHint);
+
+async function admFindClients() {
+  const q = document.getElementById('staffClientQuery').value.replace(/[(),*%\\"]/g, ' ').trim();
+  if (q.length < 2) { toast('Type at least 2 characters of the name or Client ID.', 'warning'); return; }
+  try {
+    const like = encodeURIComponent(`*${q}*`);
+    const rows = await sbFetch(`ClientMasterRecords?client_type=eq.Individual%20Client&status=eq.Active&or=(client_id.ilike.${like},client_name.ilike.${like})&select=client_id,client_name,base_id&order=client_name.asc&limit=20`) || [];
+    const sel = document.getElementById('staffClientPick');
+    sel.innerHTML = `<option value="">${rows.length ? 'Choose a client' : 'No active individual client found'}</option>` +
+      rows.map(c => `<option value="${admEsc(c.client_id)}" data-name="${admEsc(c.client_name || '')}" data-branch="${admEsc(c.base_id || '')}">${admEsc(c.client_name)} — ${admEsc(c.client_id)}</option>`).join('');
+  } catch (e) { toast('Client search failed: ' + e.message, 'error'); }
+}
+document.getElementById('btnStaffClientFind')?.addEventListener('click', admFindClients);
+document.getElementById('staffClientQuery')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); admFindClients(); } });
+document.getElementById('staffClientPick')?.addEventListener('change', e => {
+  const o = e.target.selectedOptions[0];
+  if (!o || !o.value) return;
+  admClearStaff();
+  _staffClient = o.value;
+  document.getElementById('staffName').value = o.dataset.name;
+  document.getElementById('staffBranch').value = o.dataset.branch;
+  document.getElementById('staffSuggest').click();
 });
 document.getElementById('btnStaffClear')?.addEventListener('click', admClearStaff);
 
@@ -1156,6 +1193,11 @@ document.getElementById('btnStaffSave')?.addEventListener('click', async () => {
       p_auth_user_id: document.getElementById('staffLogin').value || null
     }, me);
     toast(r.created ? `Staff member ${code} added.` : `Staff member ${code} updated.`, 'success');
+    if (_staffClient) {
+      // Mark the client as staff (used for related-party reporting)
+      try { await sbFetch(`ClientMasterRecords?client_id=eq.${encodeURIComponent(_staffClient)}`, { method: 'PATCH', body: JSON.stringify({ is_staff: true }) }); }
+      catch (e) { toast('Saved, but the client could not be marked as staff: ' + e.message, 'warning', 7000); }
+    }
     admClearStaff(); await loadStaff();
   } catch (e) { toast(e.message, 'error', 7000); }
 });

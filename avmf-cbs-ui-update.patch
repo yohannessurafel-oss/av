@@ -20,8 +20,22 @@ index d5e4b7a..6df8d3c 100644
 +<script src="cbs-shell.js"></script>
  </body>
  </html>
+diff --git a/add_auth_guard.py b/add_auth_guard.py
+index a6558ba..56a9efa 100644
+--- a/add_auth_guard.py
++++ b/add_auth_guard.py
+@@ -13,7 +13,8 @@ the page's own code. Safe to run again: pages that already have it are left alon
+ import glob, os, re, sys
+ 
+ TAG = '<script src="auth-guard.js"></script>'
+-SKIP = {'login.html', 'login22.html', 'login-cbs.html'}
++SKIP = {'login.html', 'login22.html', 'login-cbs.html',
++        'index.html', 'index2.html', 'index22.html'}   # index*: public loan forms used by customers
+ 
+ def main():
+     mode = 'patch'
 diff --git a/admin-console.html b/admin-console.html
-index 9e18e39..4e709a3 100644
+index 9e18e39..fe0cc5c 100644
 --- a/admin-console.html
 +++ b/admin-console.html
 @@ -18,7 +18,7 @@
@@ -76,16 +90,35 @@ index 9e18e39..4e709a3 100644
            </div>
  
            <div class="card-header-banner">Readiness checklist</div>
-@@ -422,7 +419,7 @@
+@@ -411,18 +408,24 @@
+             <div class="adm-actions"><button class="secondary" id="btnSigninRequire">Require sign-in</button></div>
+           </div>
+           <div class="adm-note">
+-            Sign-in: create each person's login in Supabase (Authentication &gt; Users &gt; Add user), then choose it under "Login user" below.
++            Sign-in is by Staff ID and password. 1) Find the person among your registered clients below. 2) In Supabase (Authentication &gt; Users &gt; Add user &gt; Create new user)
++            create the login shown under the Staff ID, tick "Auto Confirm User" and set a password of at least 10 characters. 3) Press the Staff tab again, choose it under "Login user" and save.
+             Once a login is linked, the database records that person as the one acting, whatever is typed on the screen.
+             Link at least one staff member with the role <strong>Admin</strong> before requiring sign-in.
+           </div>
++          <div class="adm-form-bar">
++            <div class="adm-field"><label>Find a registered client (name or Client ID)</label><input type="text" id="staffClientQuery" style="min-width:280px;"/></div>
++            <div class="adm-actions"><button type="button" class="secondary" id="btnStaffClientFind">Search</button></div>
++            <div class="adm-field"><label>Matching clients</label><select id="staffClientPick" style="min-width:300px;"><option value="">(search first)</option></select></div>
++          </div>
+           <div class="table-scroll">
+             <table class="ledger-grid adm-grid" id="staffTable">
+-              <thead><tr><th>Staff ID</th><th>Name</th><th>Branch</th><th>Role</th><th>Admin</th><th>Login (email)</th><th>Status</th><th></th></tr></thead>
++              <thead><tr><th>Staff ID</th><th>Name</th><th>Branch</th><th>Role</th><th>Admin</th><th>Sign-in ID</th><th>Status</th><th></th></tr></thead>
+               <tbody><tr><td colspan="7" class="text-center gray-text italic">Loading…</td></tr></tbody>
              </table>
            </div>
            <div class="adm-form-bar">
 -            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:11px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/></div>
-+            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:12.5px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/></div>
++            <div class="adm-field"><label>Staff ID <a href="#" id="staffSuggest" style="font-size:12.5px;margin-left:6px;">suggest next</a></label><input type="text" id="staffCode" maxlength="50"/><div class="gray-text" id="staffLoginHint" style="font-size:12px;"></div></div>
              <div class="adm-field"><label>Full name</label><input type="text" id="staffName" style="min-width:240px;"/></div>
              <div class="adm-field"><label>Branch</label><select id="staffBranch" style="min-width:180px;"><option value="">(none)</option></select></div>
              <div class="adm-field"><label>Role (for a new staff member)</label><select id="staffRole" style="min-width:300px;"><option value="">(none)</option></select></div>
-@@ -464,9 +461,9 @@
+@@ -464,9 +467,9 @@
                  <div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:10px;">
                    <div style="font-weight:700;">Change role</div>
                    <div style="color:#475569;font-size:12px;margin:2px 0 8px;">Do you really want to change the role of this user? If so, select the new role below and then click the update button.</div>
@@ -97,13 +130,103 @@ index 9e18e39..4e709a3 100644
                    <input type="text" id="rmReason" maxlength="200" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:4px;"/>
                  </div>
                  <div style="margin-top:12px;"><div style="font-weight:700;font-size:12px;margin-bottom:4px;">Earlier changes</div><div id="rmHistory" style="font-size:12px;color:#475569;"></div></div>
-@@ -556,5 +553,6 @@
+@@ -556,5 +559,6 @@
  
  <script src="auth-guard.js"></script>
  <script src="admin-console.js"></script>
 +<script src="cbs-shell.js"></script>
  </body>
  </html>
+diff --git a/admin-console.js b/admin-console.js
+index 7f5be41..6e69bb2 100644
+--- a/admin-console.js
++++ b/admin-console.js
+@@ -1056,6 +1056,14 @@ document.querySelector('.adm-tab[data-tab="nbe"]')?.addEventListener('click', lo
+    STAFF REGISTRY  (needs avmf_staff_registry.sql)
+    ═══════════════════════════════════════════════════════════ */
+ let _staff = { list: [], enforce: false, active: 0, unlinked: [] };
++const STAFF_DOMAIN = 'staff.avmf.local';   // must match login-cbs.js
++const admSignInId = email => String(email || '').endsWith('@' + STAFF_DOMAIN) ? email.split('@')[0].toUpperCase() : email;
++let _staffClient = null;                  // registered client chosen for the new staff member
++
++function admLoginHint() {
++  const code = document.getElementById('staffCode').value.trim();
++  document.getElementById('staffLoginHint').textContent = code ? `Supabase login: ${code.toLowerCase()}@${STAFF_DOMAIN}` : '';
++}
+ 
+ async function loadStaff() {
+   const tb = document.querySelector('#staffTable tbody');
+@@ -1077,7 +1085,7 @@ async function loadStaff() {
+         <td><code>${admEsc(p.staff_code)}</code></td><td>${admEsc(p.full_name)}</td><td>${admEsc(p.branch_id || '')}</td>
+         <td>${admEsc(p.role || '')}${p.role_code ? ` <span class="gray-text">(${admEsc(p.role_code)})</span>` : ''}${p.role_since ? `<div class="gray-text" style="font-size:11px;">since ${admEsc(p.role_since)}</div>` : ''}</td>
+         <td>${p.is_admin ? '<strong style="color:#1b5199;">✓ Admin</strong>' : '<span class="gray-text">—</span>'}</td>
+-        <td>${p.auth_user_id ? admEsc(p.login_email || '✓') : '<span class="gray-text">—</span>'}</td>
++        <td>${p.auth_user_id ? admEsc(admSignInId(p.login_email) || '✓') : '<span class="gray-text">—</span>'}</td>
+         <td>${p.is_active ? '<span style="color:#1a7a3c;">Active</span>' : '<span class="gray-text">Inactive</span>'}</td>
+         <td style="white-space:nowrap;"><button class="secondary" data-edit="${admEsc(p.staff_code)}" style="padding:2px 8px;">Edit</button>
+           ${_staff.rolesInstalled ? `<button class="secondary" data-role="${admEsc(p.staff_code)}" style="padding:2px 8px;">Change role</button>
+@@ -1121,6 +1129,8 @@ function admEditStaff(code) {
+   document.getElementById('staffRole').title = 'Use Change role on the staff row';
+   document.getElementById('staffActive').checked = !!p.is_active;
+   admFillLoginSelect(p.auth_user_id, p.full_name);
++  _staffClient = null;
++  admLoginHint();
+ }
+ function admClearStaff() {
+   ['staffCode', 'staffName', 'staffRole'].forEach(i => { document.getElementById(i).value = ''; });
+@@ -1129,6 +1139,8 @@ function admClearStaff() {
+   document.getElementById('staffBranch').value = '';
+   document.getElementById('staffActive').checked = true;
+   admFillLoginSelect(null);
++  _staffClient = null;
++  admLoginHint();
+ }
+ 
+ document.getElementById('staffLogin')?.addEventListener('change', e => {
+@@ -1139,6 +1151,31 @@ document.getElementById('staffSuggest')?.addEventListener('click', e => {
+   e.preventDefault();
+   const nums = _staff.list.map(p => /^AVMF(\d+)$/i.exec(p.staff_code)).filter(Boolean).map(m => parseInt(m[1], 10));
+   document.getElementById('staffCode').value = 'AVMF' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(4, '0');
++  admLoginHint();
++});
++document.getElementById('staffCode')?.addEventListener('input', admLoginHint);
++
++async function admFindClients() {
++  const q = document.getElementById('staffClientQuery').value.replace(/[(),*%\\"]/g, ' ').trim();
++  if (q.length < 2) { toast('Type at least 2 characters of the name or Client ID.', 'warning'); return; }
++  try {
++    const like = encodeURIComponent(`*${q}*`);
++    const rows = await sbFetch(`ClientMasterRecords?client_type=eq.Individual%20Client&status=eq.Active&or=(client_id.ilike.${like},client_name.ilike.${like})&select=client_id,client_name,base_id&order=client_name.asc&limit=20`) || [];
++    const sel = document.getElementById('staffClientPick');
++    sel.innerHTML = `<option value="">${rows.length ? 'Choose a client' : 'No active individual client found'}</option>` +
++      rows.map(c => `<option value="${admEsc(c.client_id)}" data-name="${admEsc(c.client_name || '')}" data-branch="${admEsc(c.base_id || '')}">${admEsc(c.client_name)} — ${admEsc(c.client_id)}</option>`).join('');
++  } catch (e) { toast('Client search failed: ' + e.message, 'error'); }
++}
++document.getElementById('btnStaffClientFind')?.addEventListener('click', admFindClients);
++document.getElementById('staffClientQuery')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); admFindClients(); } });
++document.getElementById('staffClientPick')?.addEventListener('change', e => {
++  const o = e.target.selectedOptions[0];
++  if (!o || !o.value) return;
++  admClearStaff();
++  _staffClient = o.value;
++  document.getElementById('staffName').value = o.dataset.name;
++  document.getElementById('staffBranch').value = o.dataset.branch;
++  document.getElementById('staffSuggest').click();
+ });
+ document.getElementById('btnStaffClear')?.addEventListener('click', admClearStaff);
+ 
+@@ -1156,6 +1193,11 @@ document.getElementById('btnStaffSave')?.addEventListener('click', async () => {
+       p_auth_user_id: document.getElementById('staffLogin').value || null
+     }, me);
+     toast(r.created ? `Staff member ${code} added.` : `Staff member ${code} updated.`, 'success');
++    if (_staffClient) {
++      // Mark the client as staff (used for related-party reporting)
++      try { await sbFetch(`ClientMasterRecords?client_id=eq.${encodeURIComponent(_staffClient)}`, { method: 'PATCH', body: JSON.stringify({ is_staff: true }) }); }
++      catch (e) { toast('Saved, but the client could not be marked as staff: ' + e.message, 'warning', 7000); }
++    }
+     admClearStaff(); await loadStaff();
+   } catch (e) { toast(e.message, 'error', 7000); }
+ });
 diff --git a/cbs-shell.js b/cbs-shell.js
 new file mode 100644
 index 0000000..3c918e7
@@ -255,6 +378,40 @@ index c8f388d..b279923 100644
  </body>
  </html>
  
+diff --git a/collateral-inventory-risk.js b/collateral-inventory-risk.js
+index a053416..057b409 100644
+--- a/collateral-inventory-risk.js
++++ b/collateral-inventory-risk.js
+@@ -208,13 +208,8 @@ async function lookupApplication() {
+ 
+   try {
+     let appRows = await sbFetch(
+-      `loanapplications?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
++      `loanmasterrecords?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
+     );
+-    if (!appRows || !appRows[0]) {
+-      appRows = await sbFetch(
+-        `loanmasterrecords?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
+-      );
+-    }
+     if (!appRows || !appRows[0]) {
+       toast(`Application "${appId}" not found.`, 'warning');
+       document.getElementById('collateralApplicationId')?.classList.add('input-invalid');
+@@ -302,13 +297,8 @@ async function saveRecord() {
+     if (sb) sb.textContent = 'Verifying application…';
+     try {
+       let appCheck = await sbFetch(
+-        `loanapplications?application_id=eq.${encodeURIComponent(rec.application_id)}&select=application_id&limit=1`
++        `loanmasterrecords?application_id=eq.${encodeURIComponent(rec.application_id)}&select=application_id&limit=1`
+       );
+-      if (!appCheck || !appCheck[0]) {
+-        appCheck = await sbFetch(
+-          `loanmasterrecords?application_id=eq.${encodeURIComponent(rec.application_id)}&select=application_id&limit=1`
+-        );
+-      }
+       if (!appCheck || !appCheck[0]) {
+         toast(`Application "${rec.application_id}" not found — cannot link collateral to it.`, 'error');
+         document.getElementById('collateralApplicationId')?.focus();
 diff --git a/credit-sanction-console.html b/credit-sanction-console.html
 index d476d09..54cbf4a 100644
 --- a/credit-sanction-console.html
@@ -479,6 +636,25 @@ index 6af01dc..bff54bf 100644
 +<script src="cbs-shell.js"></script>
  </body>
  </html>
+diff --git a/guarantor-asset-registry.js b/guarantor-asset-registry.js
+index 86e53ae..786110a 100644
+--- a/guarantor-asset-registry.js
++++ b/guarantor-asset-registry.js
+@@ -189,13 +189,8 @@ async function lookupApplication() {
+ 
+   try {
+     let appRows = await sbFetch(
+-      `loanapplications?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
++      `loanmasterrecords?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
+     );
+-    if (!appRows || !appRows[0]) {
+-      appRows = await sbFetch(
+-        `loanmasterrecords?application_id=eq.${encodeURIComponent(appId)}&select=application_id,client_id,branch_id&limit=1`
+-      );
+-    }
+     if (!appRows || !appRows[0]) { toast(`Application "${appId}" not found.`, 'warning'); return; }
+ 
+     const app = appRows[0];
 diff --git a/indexll.html b/indexll.html
 index 33c54ae..87bb98b 100644
 --- a/indexll.html
@@ -1289,10 +1465,10 @@ index 3a4bb36..6bb258f 100644
  </body>
  </html>
 diff --git a/login-cbs.html b/login-cbs.html
-index e6d8110..ac69e80 100644
+index e6d8110..5b0dc01 100644
 --- a/login-cbs.html
 +++ b/login-cbs.html
-@@ -7,27 +7,30 @@
+@@ -7,46 +7,41 @@
  <title>AVMF CBS — Sign in</title>
  <style>
    * { box-sizing: border-box; }
@@ -1329,6 +1505,83 @@ index e6d8110..ac69e80 100644
    <h1>Africa Village Microfinance</h1>
    <p class="sub">Core Banking System — staff sign-in</p>
    <div id="msg" class="msg" role="alert"></div>
+ 
+   <form id="signInForm" autocomplete="on">
+-    <label for="email">Email</label>
+-    <input type="email" id="email" name="email" autocomplete="username" required autofocus/>
++    <label for="email">Staff ID</label>
++    <input type="text" id="email" name="username" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="e.g. AVMF0001" required autofocus/>
+     <label for="password">Password</label>
+     <input type="password" id="password" name="password" autocomplete="current-password" required/>
+     <button class="primary" id="btnSignIn" type="submit">Sign in</button>
+-    <div class="links"><a href="#" id="linkForgot">Forgot your password?</a></div>
+-  </form>
+-
+-  <form id="forgotForm" class="hide" autocomplete="on">
+-    <p style="font-size:12px;color:#475569;margin:0 0 4px;">Enter your work email. If it belongs to a staff login, a link to set a new password is sent to it.</p>
+-    <label for="forgotEmail">Email</label>
+-    <input type="email" id="forgotEmail" autocomplete="username" required/>
+-    <button class="primary" id="btnForgot" type="submit">Send reset link</button>
+-    <div class="links"><a href="#" id="linkBack1">Back to sign in</a></div>
++    <div class="links">Forgot your password? Ask the system administrator.</div>
+   </form>
+ 
+   <form id="resetForm" class="hide" autocomplete="off">
+diff --git a/login-cbs.js b/login-cbs.js
+index 3be0e19..b2a7c0f 100644
+--- a/login-cbs.js
++++ b/login-cbs.js
+@@ -6,13 +6,16 @@
+   var DEFAULT_PAGE = 'indexll.html';
+   var SESSION_KEY = 'avmf_session', STAFF_KEY = 'avmf_staff_id', STAFF_INFO_KEY = 'avmf_staff_info', ACTIVITY_KEY = 'avmf_last_activity';
+   var MIN_PASSWORD = 10;
++  // Supabase needs an email behind every login. Staff type only their Staff ID; this part is added here.
++  var STAFF_DOMAIN = 'staff.avmf.local';
++  function loginName(v) { v = v.trim(); return v.indexOf('@') === -1 ? v.toLowerCase() + '@' + STAFF_DOMAIN : v; }
+ 
+   var $ = function (id) { return document.getElementById(id); };
+   var params = new URLSearchParams(location.search);
+ 
+   function nowSec() { return Math.floor(Date.now() / 1000); }
+   function setMsg(text, kind) { var m = $('msg'); m.textContent = text || ''; m.className = 'msg' + (text ? ' ' + (kind || 'err') : ''); }
+-  function show(which) { ['signInForm', 'forgotForm', 'resetForm'].forEach(function (f) { $(f).classList.toggle('hide', f !== which); }); }
++  function show(which) { ['signInForm', 'resetForm'].forEach(function (f) { $(f).classList.toggle('hide', f !== which); }); }
+   function busy(btn, on, label) { btn.disabled = on; if (label) btn.textContent = on ? 'Please wait…' : label; }
+ 
+   // Only ever go to another page of this site, never to an address from the URL
+@@ -56,10 +59,10 @@
+     e.preventDefault();
+     var btn = $('btnSignIn'); setMsg('');
+     busy(btn, true, 'Sign in');
+-    api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }) })
++    api('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: loginName($('email').value), password: $('password').value }) })
+       .then(function (r) {
+         if (r.status === 429) throw new Error('Too many attempts. Wait a few minutes and try again.');
+-        if (!r.ok) throw new Error('Incorrect email or password.');
++        if (!r.ok) throw new Error('Incorrect Staff ID or password.');
+         return r.json();
+       })
+       .then(function (d) {
+@@ -84,19 +87,6 @@
+       .then(function () { setTimeout(function () { busy(btn, false, 'Sign in'); }, 1200); });   // brief pause slows down guessing
+   });
+ 
+-  /* ── Forgot password ──────────────────────────────────── */
+-  $('linkForgot').addEventListener('click', function (e) { e.preventDefault(); setMsg(''); $('forgotEmail').value = $('email').value; show('forgotForm'); });
+-  $('linkBack1').addEventListener('click', function (e) { e.preventDefault(); setMsg(''); show('signInForm'); });
+-  $('forgotForm').addEventListener('submit', function (e) {
+-    e.preventDefault();
+-    var btn = $('btnForgot'); busy(btn, true, 'Send reset link');
+-    var redirect = encodeURIComponent(location.origin + location.pathname);
+-    api('/auth/v1/recover?redirect_to=' + redirect, { method: 'POST', body: JSON.stringify({ email: $('forgotEmail').value.trim() }) })
+-      .then(function () { setMsg('If that email belongs to a staff login, a reset link has been sent. Check your inbox.', 'ok'); })
+-      .catch(function () { setMsg('Could not send the email. Check your connection and try again.'); })
+-      .then(function () { setTimeout(function () { busy(btn, false, 'Send reset link'); }, 1500); });
+-  });
+-
+   /* ── Set a new password ───────────────────────────────── */
+   $('resetForm').addEventListener('submit', function (e) {
+     e.preventDefault();
 diff --git a/modules-registry.js b/modules-registry.js
 index fa803be..3f2cfc9 100644
 --- a/modules-registry.js
@@ -1474,7 +1727,7 @@ index 419d3f3..815b370 100644
  </body>
  </html>
 diff --git a/nbe-reports.html b/nbe-reports.html
-index b6d0999..c6c23ad 100644
+index b6d0999..9202831 100644
 --- a/nbe-reports.html
 +++ b/nbe-reports.html
 @@ -39,9 +39,9 @@
@@ -1489,6 +1742,15 @@ index b6d0999..c6c23ad 100644
    padding: 2px 6px; border-radius: 3px; margin-left: 6px;
    background: #fff3e0; color: #b45309;
  }
+@@ -111,7 +111,7 @@ const NBE_REPORTS = [
+   { title: 'Loan Disbursement By Product', icon: '💰', desc: 'Total amount disbursed to customers grouped by lending product.', path: 'nbe-disbursement-by-product.html' },
+   { title: 'Loan Distribution By Gender',  icon: '📊', desc: 'Loan distribution by gender — borrowing patterns and access to credit.', path: null },
+   { title: 'Loan Distribution For Person With Disability', icon: '♿', desc: 'Loan distribution for individuals with disabilities.', path: null },
+-  { title: 'Loan Aging and Provision Report', icon: '📅', desc: 'Categorization of loans based on time outstanding.', path: null },
++  { title: 'Loan Aging and Provision Report', icon: '📅', desc: 'Categorization of loans based on time outstanding.', path: 'nbe-aging-provisioning.html' },
+   { title: 'Loan Loss Provision Report',   icon: '📅', desc: 'Loans in arrears classified by days overdue with required provision amount.', path: 'nbe-loan-loss-provision.html' },
+   { title: 'Loan Loss Provision By Product', icon: '📅', desc: 'Loan loss provisioning broken down by product.', path: null },
+   { title: 'Top Borrowing Groups',         icon: '👥', desc: 'Groups/entities with the highest total borrowing.', path: null },
 @@ -143,5 +143,6 @@ document.getElementById('systemDate').textContent = new Date().toLocaleDateStrin
    weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
  });
