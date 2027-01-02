@@ -202,6 +202,18 @@ async function saveSanction() {
   const sanctionLevel = getVal('sanctionLevel')?.trim() || null;   // approving authority, required by CTMS (Account: sanctionLevel)
   const approvedDate = getVal('sanctionApprovedDate') || new Date().toISOString().slice(0, 10);
 
+  // With approval limits switched on, the database decides who may approve; the checks below are for the older way.
+  let authority = null;
+  try { authority = await approvalRpc('loan_approval_status', { p_application_id: _currentAppId, p_amount: approvedAmt }); }
+  catch (e) { if (!/PGRST202|Could not find the function/.test(e.message)) { toast(e.message, 'error', 9000); return; } }
+  if (authority?.enforced) {
+    if (approvedAmt <= 0 || term <= 0) { toast('Enter the approved amount and term.', 'warning'); return; }
+    await approveUnderLimits(authority, { approvedAmt, term, interestRate, extra: {
+      no_of_disbursements: noOfDisbursements, installment_start_date: installmentStartDate,
+      marking_rate_sign: markingRateSign, marking_rate: markingRate, repayment_account_id: repayAccId } });
+    return;
+  }
+
   if (approvedAmt <= 0) { toast('Approved amount must be greater than 0.', 'warning'); return; }
   if (term <= 0) { toast('Repayment term (months) must be greater than 0.', 'warning'); return; }
   if (!approvedBy) { toast('Approved By is required.', 'warning'); return; }
@@ -304,6 +316,43 @@ async function saveSanction() {
     setVal('sanctionAppStatus', 'Sanctioned');
   } catch (e) {
     toast('Sanction save error: ' + e.message, 'error');
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
+  }
+}
+
+async function approvalRpc(fn, params) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(params)
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(res.status === 404 ? 'PGRST202' : ((data && data.message) || `HTTP ${res.status}`).replace(/^[A-Z_]+:\s*/, ''));
+  return data;
+}
+
+async function approveUnderLimits(authority, t) {
+  if (authority.blocker) { toast(`${authority.level_name}: ${authority.blocker}`, 'error', 9000); return; }
+  const done = authority.approvals.map(a => a.staff_code).join(', ') || 'none';
+  if (!confirm(
+    `Approve this loan?\n\nApplication: ${_currentAppId}\nAmount: ETB ${fmt(t.approvedAmt)}\nTerm: ${t.term} months\nRate: ${t.interestRate}%\n\n` +
+    `Authority: ${authority.level_name} (${authority.required} approval(s))\nClient's total exposure: ETB ${fmt(authority.exposure)}\nAlready approved by: ${done}`
+  )) return;
+  const saveBtn = document.getElementById('btnGlobalSave');
+  if (saveBtn) saveBtn.disabled = true;
+  try {
+    const r = await approvalRpc('loan_approve', { p_application_id: _currentAppId, p_amount: t.approvedAmt, p_term: t.term, p_rate: t.interestRate, p_extra: t.extra });
+    if (r.sanctioned) {
+      _currentRecord.application_status = 'Sanctioned';
+      setVal('sanctionAppStatus', 'Sanctioned');
+      setVal('sanctionLevel', r.level_name);
+      toast('Loan sanctioned.', 'success');
+    } else {
+      toast(`Your approval is recorded (${r.approvals} of ${r.required}${r.chair_needed ? ', chair still to sign' : ''}). The loan stays in Appraisal.`, 'success', 9000);
+    }
+  } catch (e) {
+    toast(e.message, 'error', 9000);
   } finally {
     if (saveBtn) saveBtn.disabled = false;
   }
