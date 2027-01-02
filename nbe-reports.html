@@ -109,17 +109,17 @@
 const NBE_REPORTS = [
   { title: 'Loan Disbursement By Sector',  icon: '💰', desc: 'Total amount disbursed to customers grouped by borrower category (Group / Individual / Corporate / Staff).', path: 'nbe-disbursement-by-sector.html' },
   { title: 'Loan Disbursement By Product', icon: '💰', desc: 'Total amount disbursed to customers grouped by lending product.', path: 'nbe-disbursement-by-product.html' },
-  { title: 'Loan Distribution By Gender',  icon: '📊', desc: 'Loan distribution by gender — borrowing patterns and access to credit.', path: null },
-  { title: 'Loan Distribution For Person With Disability', icon: '♿', desc: 'Loan distribution for individuals with disabilities.', path: null },
+  { title: 'Loan Distribution By Gender',  icon: '📊', desc: 'Loan distribution by gender — borrowing patterns and access to credit.', path: 'nbe-report.html?r=gender' },
+  { title: 'Loan Distribution For Person With Disability', icon: '♿', desc: 'Loan distribution for individuals with disabilities.', path: 'nbe-report.html?r=disability' },
   { title: 'Loan Aging and Provision Report', icon: '📅', desc: 'Categorization of loans based on time outstanding.', path: 'nbe-aging-provisioning.html' },
   { title: 'Loan Loss Provision Report',   icon: '📅', desc: 'Loans in arrears classified by days overdue with required provision amount.', path: 'nbe-loan-loss-provision.html' },
-  { title: 'Loan Loss Provision By Product', icon: '📅', desc: 'Loan loss provisioning broken down by product.', path: null },
-  { title: 'Top Borrowing Groups',         icon: '👥', desc: 'Groups/entities with the highest total borrowing.', path: null },
-  { title: 'Top Borrowing Individuals',    icon: '👤', desc: 'Individuals with the highest total borrowing.', path: null },
+  { title: 'Loan Loss Provision By Product', icon: '📅', desc: 'Loan loss provisioning broken down by product.', path: 'nbe-report.html?r=provision-product' },
+  { title: 'Top Borrowing Groups',         icon: '👥', desc: 'Groups/entities with the highest total borrowing.', path: 'nbe-report.html?r=top-groups' },
+  { title: 'Top Borrowing Individuals',    icon: '👤', desc: 'Individuals with the highest total borrowing.', path: 'nbe-report.html?r=top-individuals' },
   { title: 'Trial Balance',                icon: '🏦', desc: 'Balances of all GL accounts, computed live from the journal — debits and credits proven to balance.', path: 'nbe-trial-balance.html' },
   { title: 'Balance Sheet',                icon: '🏢', desc: 'Snapshot of financial position at a specific point in time.', path: 'nbe-balance-sheet.html' },
-  { title: 'Income Statement',             icon: '📈', desc: 'Revenues, expenses, and profit over a specific period.', path: null },
-  { title: 'Cash Liquidity',               icon: '💵', desc: 'Liquidity position and cash flow management.', path: null },
+  { title: 'Income Statement',             icon: '📈', desc: 'Revenues, expenses, and profit over a specific period.', path: 'nbe-report.html?r=income' },
+  { title: 'Cash Liquidity',               icon: '💵', desc: 'Liquidity position and cash flow management.', path: 'nbe-report.html?r=liquidity' },
 ];
 
 // Dynamically compute built vs unbuilt counts

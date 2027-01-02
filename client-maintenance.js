@@ -211,6 +211,7 @@ function populateFormBase(rec) {
   set('middleName', rec.middle_name);
   set('lastName', rec.last_name);
   set('gender', rec.gender);
+  set('disabilityStatus', rec.disability_status);
   set('nationality', rec.nationality);
   set('resident', rec.resident);
   set('idType', rec.id_type);
@@ -324,6 +325,7 @@ function collectFormBase() {
     // Personal
     title: get('title'), first_name: get('firstName'), middle_name: get('middleName'),
     last_name: get('lastName'), gender: get('gender'), nationality: get('nationality'),
+    ...(get('disabilityStatus') ? { disability_status: get('disabilityStatus') } : {}),
     resident: get('resident'), id_type: get('idType'), issued_by: get('issuedBy'),
     id_no: get('idNo'), literacy_level: get('literacyLevel'),
     marital_status: get('maritalStatus'),
