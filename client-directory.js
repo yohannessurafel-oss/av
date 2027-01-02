@@ -81,7 +81,7 @@ async function fetchClients() {
   } catch (err) {
     console.error("Fetch Error:", err.message);
     if (tbody) {
-      tbody.innerHTML = `<tr><td colspan="7" class="text-center red-text font-bold" style="padding: 20px;">Database Error: ${err.message}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center red-text font-bold" style="padding: 20px;">Database Error: ${esc(err.message)}</td></tr>`;
     }
     if (countEl) {
       countEl.textContent = '0 records found';
@@ -90,6 +90,9 @@ async function fetchClients() {
   }
 }
 
+/* Client details are typed by people, so show them as text and never as page code */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 /* ── Render Data Grid ──────────────────────────────────── */
 function renderTable(data) {
   const tbody = document.getElementById('clientTableBody');
@@ -97,6 +100,7 @@ function renderTable(data) {
   const btnEdit = document.getElementById('btnEditClient');
   
   if (btnEdit) btnEdit.disabled = true;
+  setProfileButton(false);
   if (countEl) countEl.textContent = `${data.length} record(s) found`;
 
   if (!tbody) return;
@@ -117,12 +121,12 @@ function renderTable(data) {
 
     return `
       <tr class="data-row" style="cursor: pointer;">
-        <td class="font-bold" style="color: var(--navy-700);">${r.client_id || '—'}</td>
-        <td class="search-target">${fullName}</td>
-        <td>${r.client_type || '—'}</td>
-        <td>${r.gender || '—'}</td>
-        <td class="search-target">${r.mobile || '—'}</td>
-        <td><span style="background:${statusBg}; color:${statusColor}; padding:1px 7px; border-radius:10px; font-weight:700; font-size:9.5px;">${r.status || 'Unknown'}</span></td>
+        <td class="font-bold" style="color: var(--navy-700);">${esc(r.client_id || '—')}</td>
+        <td class="search-target">${esc(fullName)}</td>
+        <td>${esc(r.client_type || '—')}</td>
+        <td>${esc(r.gender || '—')}</td>
+        <td class="search-target">${esc(r.mobile || '—')}</td>
+        <td><span style="background:${statusBg}; color:${statusColor}; padding:1px 7px; border-radius:10px; font-weight:700; font-size:9.5px;">${esc(r.status || 'Unknown')}</span></td>
         <td>${r.open_date ? new Date(r.open_date).toLocaleDateString('en-GB') : '—'}</td>
       </tr>
     `;
@@ -136,7 +140,9 @@ function renderTable(data) {
       rows.forEach(r => r.classList.remove('selected-row'));
       row.classList.add('selected-row');
       if (btnEdit) btnEdit.disabled = false;
+      setProfileButton(true);
     });
+    row.addEventListener('dblclick', () => openProfile(row));
   });
 }
 
@@ -164,6 +170,7 @@ function applyFilter() {
   
   const btnEdit = document.getElementById('btnEditClient');
   if (btnEdit) btnEdit.disabled = true;
+  setProfileButton(false);
 }
 
 if (searchInput) searchInput.addEventListener('input', applyFilter);
@@ -198,6 +205,20 @@ document.getElementById('btnEditClient')?.addEventListener('click', () => {
     // Navigate with query parameters to populate directly [1]
     window.location.href = `client-maintenance.html?clientId=${encodeURIComponent(clientId)}`;
   }, 1000);
+});
+
+/* ── Profile Details ───────────────────────────────────── */
+function setProfileButton(on) {
+  const b = document.getElementById('btnProfile');
+  if (b) b.disabled = !on;
+}
+function openProfile(row) {
+  const clientId = row.querySelector('td').textContent.trim();
+  window.location.href = `client-profile.html?clientId=${encodeURIComponent(clientId)}`;
+}
+document.getElementById('btnProfile')?.addEventListener('click', () => {
+  const selected = document.querySelector('#clientTableBody .selected-row');
+  if (selected) openProfile(selected);
 });
 
 /* ── Init ──────────────────────────────────────────────── */
